@@ -7,69 +7,102 @@ namespace ClinicManagementSystem.Repositories
     public class Repository<T> : IRepository<T> where T : class
     {
         private readonly ApplicationDbContext _context;
-        private readonly DbSet<T> _dbSet;
+        private readonly DbSet<T> _db;
 
         public Repository(ApplicationDbContext context)
         {
             _context = context;
-            _dbSet = _context.Set<T>();
+            _db = _context.Set<T>();
         }
 
-        public async Task<IEnumerable<T>> GetAllAsync(
+        public async Task<bool> CreateAsync(T entity, CancellationToken ct = default)
+        {
+            try
+            {
+                await _db.AddAsync(entity, ct);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+                return false;
+            }
+        }
+
+        public bool Update(T entity)
+        {
+            try
+            {
+                _db.Update(entity);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+                return false;
+            }
+        }
+
+        public bool Delete(T entity)
+        {
+            try
+            {
+                _db.Remove(entity);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+                return false;
+            }
+        }
+
+        public async Task<int> CommitAsync(CancellationToken ct = default)
+        {
+            try
+            {
+                return await _context.SaveChangesAsync(ct);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+                return 0;
+            }
+        }
+
+        public IQueryable<T> Get(
             Expression<Func<T, bool>>? expression = null,
             Expression<Func<T, object>>[]? includes = null,
             bool tracked = true,
             bool ignoreFilters = false)
         {
-            IQueryable<T> query = _dbSet;
+            IQueryable<T> query = _db.AsQueryable();
 
             if (ignoreFilters)
                 query = query.IgnoreQueryFilters();
 
-            if (!tracked)
-                query = query.AsNoTracking();
-
             if (expression is not null)
                 query = query.Where(expression);
 
-            if (includes is not null)
+            if (includes is not null && includes.Any())
             {
-                foreach (var include in includes)
-                {
-                    query = query.Include(include);
-                }
+                foreach (var item in includes)
+                    query = query.Include(item);
             }
 
-            return await query.ToListAsync();
+            if (!tracked)
+                query = query.AsNoTracking();
+
+            return query;
         }
 
-        public async Task<T?> GetOneAsync(
+        public T? GetOne(
             Expression<Func<T, bool>>? expression = null,
             Expression<Func<T, object>>[]? includes = null,
             bool tracked = true,
             bool ignoreFilters = false)
         {
-            return (await GetAllAsync(expression, includes, tracked, ignoreFilters)).FirstOrDefault();
-        }
-
-        public async Task AddAsync(T entity, CancellationToken cancellationToken = default)
-        {
-            await _dbSet.AddAsync(entity, cancellationToken);
-        }
-
-        public void Update(T entity)
-        {
-            _dbSet.Update(entity);
-        }
-
-        public void Delete(T entity)
-        {
-            _dbSet.Remove(entity);
-        }
-
-        public async Task CommitAsync(CancellationToken cancellationToken = default)
-        {
-            await _context.SaveChangesAsync(cancellationToken);
+            return Get(expression, includes, tracked, ignoreFilters).FirstOrDefault();
         }
 
     }

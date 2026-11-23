@@ -17,8 +17,8 @@
 
 	<ItemGroup>
 	  <Folder Include="Enums\" />
-	  <Folder Include="ViewModels\" />
 	  <Folder Include="Areas\" />
+	  <Folder Include="ViewModels\" />
 	</ItemGroup>
 
 </Project>
