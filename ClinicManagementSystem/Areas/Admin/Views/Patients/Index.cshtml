@@ -1,0 +1,294 @@
+﻿@model IEnumerable<ClinicManagementSystem.Models.Patient>
+
+@{
+    ViewData["Title"] = "Patients";
+}
+
+<div class="container-fluid px-0">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Patients</h2>
+            <p class="text-muted mb-0">Manage patient information and records</p>
+        </div>
+
+        <a asp-area="Admin"
+           asp-controller="Patients"
+           asp-action="Create"
+           class="btn btn-primary px-3 py-2">
+            <i class="bi bi-person-plus me-1"></i>
+            Add New Patient
+        </a>
+    </div>
+
+    <!-- Search Card -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+            <form asp-area="Admin"
+                  asp-controller="Patients"
+                  asp-action="Index"
+                  method="get"
+                  class="row g-2 align-items-center">
+
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input type="text"
+                               name="searchString"
+                               value="@ViewBag.SearchString"
+                               class="form-control"
+                               placeholder="Search by National ID or phone..." />
+                    </div>
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-dark flex-grow-1">
+                        Search
+                    </button>
+
+                    <a asp-area="Admin"
+                       asp-controller="Patients"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Patients Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-people me-2 text-primary"></i>
+                Patients List
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">First Name</th>
+                            <th>Last Name</th>
+                            <th>Phone</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>National ID</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            @foreach (var patient in Model)
+                            {
+                                <tr>
+                                    <td class="ps-3 fw-semibold">
+                                        @patient.FName
+                                    </td>
+
+                                    <td>@patient.LName</td>
+
+                                    <td>
+                                        <i class="bi bi-telephone text-muted me-1"></i>
+                                        @patient.Phone
+                                    </td>
+
+                                    <td>@patient.Age</td>
+
+                                    <td>
+                                        <span class="badge rounded-pill bg-light text-dark border">
+                                            @patient.Gender
+                                        </span>
+                                    </td>
+
+                                    <td>@patient.NationalId</td>
+
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-2">
+                                            <a asp-area="Admin"
+                                               asp-controller="Patients"
+                                               asp-action="Update"
+                                               asp-route-id="@patient.Id"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Update patient">
+                                                <i class="bi bi-pencil-square"></i>
+                                                Update
+                                            </a>
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteModal"
+                                                    data-patient-id="@patient.Id"
+                                                    data-patient-name="@patient.FName @patient.LName">
+                                                <i class="bi bi-trash"></i>
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="bi bi-person-x display-5 text-muted"></i>
+                                    <h6 class="mt-3 mb-1">No patients found</h6>
+                                    <p class="text-muted mb-0">
+                                        Try another search or add a new patient.
+                                    </p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        @if (ViewBag.TotalPages > 1)
+        {
+            <div class="card-footer bg-white py-3">
+                <nav aria-label="Patients pagination">
+                    <ul class="pagination justify-content-center mb-0">
+
+                        <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-area="Admin"
+                               asp-controller="Patients"
+                               asp-action="Index"
+                               asp-route-page="@(ViewBag.CurrentPage - 1)"
+                               asp-route-searchString="@ViewBag.SearchString">
+                                <i class="bi bi-chevron-left me-1"></i>
+                                Previous
+                            </a>
+                        </li>
+
+                        @for (int i = 1; i <= (int)ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(ViewBag.CurrentPage == i ? "active" : "")">
+                                <a class="page-link"
+                                   asp-area="Admin"
+                                   asp-controller="Patients"
+                                   asp-action="Index"
+                                   asp-route-page="@i"
+                                   asp-route-searchString="@ViewBag.SearchString">
+                                    @i
+                                </a>
+                            </li>
+                        }
+
+                        <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-area="Admin"
+                               asp-controller="Patients"
+                               asp-action="Index"
+                               asp-route-page="@(ViewBag.CurrentPage + 1)"
+                               asp-route-searchString="@ViewBag.SearchString">
+                                Next
+                                <i class="bi bi-chevron-right ms-1"></i>
+                            </a>
+                        </li>
+
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade"
+     id="deleteModal"
+     tabindex="-1"
+     aria-labelledby="deleteModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-semibold" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>
+                    Confirm Delete
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body py-4">
+                <p class="mb-2">
+                    Are you sure you want to delete
+                    <strong id="patientName"></strong>?
+                </p>
+
+                <p class="text-danger small mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    This action cannot be undone.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-light border"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <form asp-area="Admin"
+                      asp-controller="Patients"
+                      asp-action="Delete"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" id="patientId" />
+
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>
+                        Delete Patient
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const deleteModal = document.getElementById('deleteModal');
+
+        if (deleteModal) {
+            deleteModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+
+                if (!button) return;
+
+                const patientId = button.getAttribute('data-patient-id');
+                const patientName = button.getAttribute('data-patient-name');
+
+                const idInput = document.getElementById('patientId');
+                const nameElement = document.getElementById('patientName');
+
+                if (idInput instanceof HTMLInputElement && nameElement) {
+                    idInput.value = patientId || '';
+                    nameElement.textContent = patientName || '';
+                }
+            });
+        }
+    </script>
+}
