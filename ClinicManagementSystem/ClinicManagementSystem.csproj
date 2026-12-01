@@ -18,7 +18,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Areas\Identity\Views\Profile\" />
 	  <Folder Include="Enums\" />
 	</ItemGroup>
 
