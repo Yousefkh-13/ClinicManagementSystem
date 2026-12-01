@@ -1,0 +1,57 @@
+﻿@model ClinicManagementSystem.Models.MedicalRecord
+
+@{
+    ViewData["Title"] = "Create Medical Record";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Add Medical Record</h1>
+
+    <div class="card mb-4">
+        <div class="card-header">New Record Details</div>
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="AppointmentId" class="form-label">Appointment</label>
+                    <select asp-for="AppointmentId" asp-items="ViewBag.Appointments" class="form-select">
+                        <option value="">-- Select Appointment --</option>
+                    </select>
+                    <span asp-validation-for="AppointmentId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Symptoms" class="form-label"></label>
+                    <textarea asp-for="Symptoms" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="Symptoms" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Diagnosis" class="form-label"></label>
+                    <textarea asp-for="Diagnosis" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="Diagnosis" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Prescription" class="form-label"></label>
+                    <textarea asp-for="Prescription" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Prescription" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DoctorNotes" class="form-label"></label>
+                    <textarea asp-for="DoctorNotes" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="DoctorNotes" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-success">Save</button>
+                <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
