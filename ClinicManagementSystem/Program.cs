@@ -1,5 +1,9 @@
+using ClinicManagementSystem.Data;
 using ClinicManagementSystem.Repositories;
 using ClinicManagementSystem.Repositories.IRepositories;
+using ClinicManagementSystem.Servies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 
 namespace ClinicManagementSystem
 {
@@ -16,15 +20,38 @@ namespace ClinicManagementSystem
             builder.Services.AddDbContext<ClinicManagementSystem.Data.ApplicationDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            builder.Services.AddScoped<IRepository<User>, Repository<User>>();
+            builder.Services.AddScoped<IRepository<ApplicationUser>, Repository<ApplicationUser>>();
             builder.Services.AddScoped<IRepository<Specialty>, Repository<Specialty>>();
             builder.Services.AddScoped<IRepository<Doctor>, Repository<Doctor>>();
             builder.Services.AddScoped<IRepository<Patient>, Repository<Patient>>();
             builder.Services.AddScoped<IRepository<Appointment>, Repository<Appointment>>();
             builder.Services.AddScoped<IRepository<MedicalRecord>, Repository<MedicalRecord>>();
+            builder.Services.AddScoped<IRepository<ApplicationUserOTP>, Repository<ApplicationUserOTP>>();
+
+            // Add Identity Services (without Roles)
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequiredLength = 6;
+                options.User.RequireUniqueEmail = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.SignIn.RequireConfirmedEmail = true;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
+
+            builder.Services.AddTransient<IEmailSender, EmailSender>();
+
+            builder.Services.ConfigureApplicationCookie(option =>
+            {
+                option.LoginPath = "/identity/account/login";
+                option.AccessDeniedPath = "/identity/account/AccessDenied";
+            });
 
 
-            //builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             var app = builder.Build();
 
@@ -39,6 +66,7 @@ namespace ClinicManagementSystem
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();

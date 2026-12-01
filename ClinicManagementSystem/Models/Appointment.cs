@@ -22,9 +22,9 @@
         [ForeignKey("DoctorId")]
         public Doctor Doctor { get; set; } = null!;
 
-        public int CreatedByUserId { get; set; }
+        public string CreatedByUserId { get; set; } = string.Empty;
         [ForeignKey("CreatedByUserId")]
-        public User CreatedByUser { get; set; } = null!;
+        public ApplicationUser CreatedByUser { get; set; } = null!;
 
 
         // Navigation Property 
