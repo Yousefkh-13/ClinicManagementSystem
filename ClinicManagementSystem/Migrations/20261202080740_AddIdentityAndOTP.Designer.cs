@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ClinicManagementSystem.Migrations;
 
 [DbContext(typeof(ApplicationDbContext))]
-[Migration("20261128183002_AddIdentity")]
-partial class _20261128183002_AddIdentity
+[Migration("20261202080740_AddIdentityAndOTP")]
+partial class _20261202080740_AddIdentityAndOTP
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -96,6 +96,41 @@ partial class _20261128183002_AddIdentity
                     .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("ClinicManagementSystem.Models.ApplicationUserOTP", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("ApplicationUserId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<DateTime?>("CreateAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<bool>("IsUsed")
+                    .HasColumnType("bit");
+
+                b.Property<string>("OTP")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime?>("UpdateAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("ValidTo")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ApplicationUserId");
+
+                b.ToTable("ApplicationUserOTPs");
             });
 
         modelBuilder.Entity("ClinicManagementSystem.Models.Appointment", b =>
@@ -406,6 +441,17 @@ partial class _20261128183002_AddIdentity
                 b.HasKey("UserId", "LoginProvider", "Name");
 
                 b.ToTable("AspNetUserTokens");
+            });
+
+        modelBuilder.Entity("ClinicManagementSystem.Models.ApplicationUserOTP", b =>
+            {
+                b.HasOne("ClinicManagementSystem.Models.ApplicationUser", "ApplicationUser")
+                    .WithMany()
+                    .HasForeignKey("ApplicationUserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("ApplicationUser");
             });
 
         modelBuilder.Entity("ClinicManagementSystem.Models.Appointment", b =>
