@@ -1,0 +1,37 @@
+﻿@model Specialty
+<div class="container">
+
+    <div class="row">
+        <div class="my-2 display-4">Create Specialty</div>
+    </div>
+
+    <div class="row">
+        <form method="post">
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Name</label>
+                <input class="form-control" asp-for="Name">
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CheckupPrice" class="form-label">Checkup Price</label>
+                <input class="form-control" asp-for="CheckupPrice">
+                <span asp-validation-for="CheckupPrice" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="IsActive" class="form-label">IsActive</label>
+                <select class="form-select" asp-for="IsActive">
+                    <option value="true">true</option>
+                    <option value="false">false</option>
+                </select>
+                <span asp-validation-for="IsActive" class="text-danger"></span>
+            </div>
+
+
+               
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+    </div>
+</div>
