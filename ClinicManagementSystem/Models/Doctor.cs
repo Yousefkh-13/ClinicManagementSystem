@@ -11,9 +11,9 @@ namespace ClinicManagementSystem.Models
         public bool IsDeleted { get; set; } = false;
 
         // Foreign Keys
-        public int UserId { get; set; }
+        public string UserId { get; set; } = string.Empty;
         [ForeignKey("UserId")]
-        public User User { get; set; } = null!;
+        public ApplicationUser User { get; set; } = null!;
 
         public int SpecialtyId { get; set; }
         [ForeignKey("SpecialtyId")]
