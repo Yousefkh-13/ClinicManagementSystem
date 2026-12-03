@@ -1,0 +1,37 @@
+﻿@model ClinicManagementSystem.Models.MedicalRecord
+
+@{
+    ViewData["Title"] = "Medical Record Details";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Medical Record Details</h1>
+
+    <div class="card mb-4">
+        <div class="card-header">Record #@Model.Id</div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Appointment ID</dt>
+                <dd class="col-sm-9">@Model.AppointmentId</dd>
+
+                <dt class="col-sm-3">Symptoms</dt>
+                <dd class="col-sm-9">@Model.Symptoms</dd>
+
+                <dt class="col-sm-3">Diagnosis</dt>
+                <dd class="col-sm-9">@Model.Diagnosis</dd>
+
+                <dt class="col-sm-3">Prescription</dt>
+                <dd class="col-sm-9">@Model.Prescription</dd>
+
+                <dt class="col-sm-3">Doctor Notes</dt>
+                <dd class="col-sm-9">@(Model.DoctorNotes ?? "No notes")</dd>
+
+                <dt class="col-sm-3">Created At</dt>
+                <dd class="col-sm-9">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+            </dl>
+
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+</div>
