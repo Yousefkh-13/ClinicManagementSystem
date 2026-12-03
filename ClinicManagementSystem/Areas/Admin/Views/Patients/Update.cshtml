@@ -1,0 +1,78 @@
+﻿@model ClinicManagementSystem.Models.Patient
+
+@{
+    ViewData["Title"] = "Update Patient";
+}
+
+<h1>Update Patient</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-area="Admin"
+              asp-controller="Patients"
+              asp-action="Update"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="FName" class="form-label"></label>
+                <input asp-for="FName" class="form-control" />
+                <span asp-validation-for="FName"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="LName" class="form-label"></label>
+                <input asp-for="LName" class="form-control" />
+                <span asp-validation-for="LName"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NationalId" class="form-label"></label>
+                <input asp-for="NationalId" class="form-control" />
+                <span asp-validation-for="NationalId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Age" class="form-label"></label>
+                <input asp-for="Age" class="form-control" />
+                <span asp-validation-for="Age"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Gender" class="form-label"></label>
+                <input asp-for="Gender" class="form-control" />
+                <span asp-validation-for="Gender"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Update
+            </button>
+
+            <a asp-area="Admin"
+               asp-controller="Patients"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
