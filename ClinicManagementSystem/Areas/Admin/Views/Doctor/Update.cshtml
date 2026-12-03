@@ -1,0 +1,61 @@
+﻿@model UpdateDoctorVM
+
+<div class="container">
+
+    <div class="row">
+        <div class="my-2 display-4">Update Doctor</div>
+    </div>
+
+    <div class="row">
+        <form method="post" asp-action="Update">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="row">
+                <div class="mb-3 col-6">
+                    <label asp-for="FirstName" class="form-label">First Name</label>
+                    <input class="form-control" asp-for="FirstName">
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 col-6">
+                    <label asp-for="LastName" class="form-label">Last Name</label>
+                    <input class="form-control" asp-for="LastName">
+                    <span asp-validation-for="LastName" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="mb-3 col-6">
+                    <label asp-for="Email" class="form-label">Email</label>
+                    <input class="form-control" asp-for="Email">
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="mb-3 col-6">
+                    <label asp-for="WorkingHours" class="form-label">WorkingHours</label>
+                    <input class="form-control" asp-for="WorkingHours">
+                    <span asp-validation-for="WorkingHours" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 col-6">
+                    <label asp-for="SpecialtyId" class="form-label"></label>
+                    <select class="form-select" asp-for="SpecialtyId">
+                        @foreach (var item in Model.specialties)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="SpecialtyId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Update</button>
+
+        </form>
+    </div>
+</div>
