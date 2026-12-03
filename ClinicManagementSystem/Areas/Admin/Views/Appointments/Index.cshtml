@@ -1,0 +1,106 @@
+﻿@model IEnumerable<ClinicManagementSystem.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Appointments";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+        <h2 class="mb-0">Appointments</h2>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> New Appointment
+        </a>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                            <th>Paid</th>
+                            <th>Record</th>
+                            <th style="width: 170px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">No appointments found.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                var badgeClass = item.AppointmentStatus switch
+                                {
+                                    "Completed" => "bg-success",
+                                    "Cancelled" => "bg-danger",
+                                    _ => "bg-warning text-dark"
+                                };
+
+                                <tr>
+                                    <td>@item.Id</td>
+                                    <td>@(item.Patient is not null ? $"{item.Patient.FName} {item.Patient.LName}" : $"Patient #{item.PatientId}")</td>
+                                    <td>
+                                        @if (item.Doctor?.User is not null)
+                                        {
+                                            <span>Dr. @item.Doctor.User.FirstName @item.Doctor.User.LastName</span>
+                                            @if (item.Doctor.IsDeleted)
+                                            {
+                                                <span class="badge bg-secondary ms-1">Inactive</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>Doctor #@item.DoctorId</span>
+                                        }
+                                    </td>
+                                    <td>@item.AppointmentDate.ToString("yyyy-MM-dd hh:mm tt")</td>
+                                    <td><span class="badge @badgeClass">@item.AppointmentStatus</span></td>
+                                    <td>
+                                        @if (item.IsPaid)
+                                        {
+                                            <span class="badge bg-success">Paid</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Unpaid</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.MedicalRecord is not null)
+                                        {
+                                            <span class="badge bg-info text-dark">Has Record</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
+                                            Edit
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to delete/cancel this appointment?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

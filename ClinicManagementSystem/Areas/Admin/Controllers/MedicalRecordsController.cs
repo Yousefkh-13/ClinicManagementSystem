@@ -1,30 +1,25 @@
-﻿using System.Linq.Expressions;
-using ClinicManagementSystem.Models;
-using ClinicManagementSystem.Repositories.IRepositories;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ClinicManagementSystem.Areas.Admin.Controllers
 {
-    [Area("Admin")]
+    [Area(AreaConstants.ADMIN_CONSTANT)]
     public class MedicalRecordsController : Controller
     {
-        private readonly IRepository<MedicalRecord> _medicalRecordRepo;
-        private readonly IRepository<Appointment> _appointmentRepo;
+        private readonly IRepository<MedicalRecord> _medicalRecord;
+        private readonly IRepository<Appointment> _appointment;
 
         public MedicalRecordsController(
-            IRepository<MedicalRecord> medicalRecordRepo,
-            IRepository<Appointment> appointmentRepo)
+            IRepository<MedicalRecord> medicalRecord,
+            IRepository<Appointment> appointment)
         {
-            _medicalRecordRepo = medicalRecordRepo;
-            _appointmentRepo = appointmentRepo;
+            _medicalRecord = medicalRecord;
+            _appointment = appointment;
         }
 
         //  عرض كل السجلات الطبية (Index)
         public async Task<IActionResult> Index()
         {
-            var records = await _medicalRecordRepo.Get(
+            var records = await _medicalRecord.Get(
                 includes: new Expression<Func<MedicalRecord, object>>[] { m => m.Appointment },
                 tracked: false
             ).ToListAsync();
@@ -35,7 +30,7 @@ namespace ClinicManagementSystem.Areas.Admin.Controllers
         //  عرض تفاصيل سجل طبي واحد (Details)
         public IActionResult Details(int id)
         {
-            var record = _medicalRecordRepo.GetOne(
+            var record = _medicalRecord.GetOne(
                 expression: m => m.Id == id,
                 includes: new Expression<Func<MedicalRecord, object>>[] { m => m.Appointment },
                 tracked: false
@@ -61,14 +56,14 @@ namespace ClinicManagementSystem.Areas.Admin.Controllers
         public async Task<IActionResult> Create(MedicalRecord model)
         {
             // التأكد إن الحجز ملوش سجل طبي مسجل قبل كده (علاقة 1:1)
-            var existingRecord = _medicalRecordRepo.GetOne(
+            var existingRecord = _medicalRecord.GetOne(
                 expression: m => m.AppointmentId == model.AppointmentId,
                 tracked: false
             );
 
             if (existingRecord != null)
             {
-                ModelState.AddModelError("AppointmentId", "هذا الحجز مسجل له سجل طبي بالفعل.");
+                ModelState.AddModelError("AppointmentId", "This appointment already has a medical record.");
             }
 
             // تجاهل التحقق من Navigation Property لو موجودة في الموديل
@@ -81,8 +76,8 @@ namespace ClinicManagementSystem.Areas.Admin.Controllers
             }
 
             model.CreatedAt = DateTime.Now;
-            await _medicalRecordRepo.CreateAsync(model);
-            await _medicalRecordRepo.CommitAsync();
+            await _medicalRecord.CreateAsync(model);
+            await _medicalRecord.CommitAsync();
 
             return RedirectToAction(nameof(Index));
         }
@@ -91,7 +86,7 @@ namespace ClinicManagementSystem.Areas.Admin.Controllers
         [HttpGet]
         public IActionResult Edit(int id)
         {
-            var record = _medicalRecordRepo.GetOne(expression: m => m.Id == id);
+            var record = _medicalRecord.GetOne(expression: m => m.Id == id);
             if (record == null)
                 return NotFound();
 
@@ -115,7 +110,7 @@ namespace ClinicManagementSystem.Areas.Admin.Controllers
                 return View(model);
             }
 
-            var existingRecord = _medicalRecordRepo.GetOne(expression: m => m.Id == id);
+            var existingRecord = _medicalRecord.GetOne(expression: m => m.Id == id);
             if (existingRecord == null)
                 return NotFound();
 
@@ -125,8 +120,8 @@ namespace ClinicManagementSystem.Areas.Admin.Controllers
             existingRecord.DoctorNotes = model.DoctorNotes;
             existingRecord.AppointmentId = model.AppointmentId;
 
-            _medicalRecordRepo.Update(existingRecord);
-            await _medicalRecordRepo.CommitAsync();
+            _medicalRecord.Update(existingRecord);
+            await _medicalRecord.CommitAsync();
 
             return RedirectToAction(nameof(Index));
         }
@@ -136,19 +131,19 @@ namespace ClinicManagementSystem.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
-            var record = _medicalRecordRepo.GetOne(expression: m => m.Id == id);
+            var record = _medicalRecord.GetOne(expression: m => m.Id == id);
             if (record == null)
                 return NotFound();
 
-            _medicalRecordRepo.Delete(record);
-            await _medicalRecordRepo.CommitAsync();
+            _medicalRecord.Delete(record);
+            await _medicalRecord.CommitAsync();
 
             return RedirectToAction(nameof(Index));
         }
 
         private void PopulateAppointmentsDropDown(object? selectedAppointment = null)
         {
-            var appointments = _appointmentRepo.Get(tracked: false).ToList();
+            var appointments = _appointment.Get(tracked: false).ToList();
             ViewBag.Appointments = new SelectList(appointments, nameof(Appointment.Id), nameof(Appointment.Id), selectedAppointment);
         }
     }
