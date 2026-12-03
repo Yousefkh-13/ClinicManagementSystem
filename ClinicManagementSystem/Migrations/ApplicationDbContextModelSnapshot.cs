@@ -309,9 +309,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("Name")
-                    .IsUnique();
-
                 b.ToTable("Specialties");
             });
 
