@@ -1,37 +1,53 @@
 ﻿@model Specialty
-<div class="container">
-
-    <div class="row">
-        <div class="my-2 display-4">Create Specialty</div>
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+        <h1 class="h3 m-0">Create Specialty</h1>
+        <a asp-area="Admin" asp-controller="Specialties" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to List
+        </a>
     </div>
 
-    <div class="row">
-        <form method="post">
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-stethoscope me-1"></i>
+            <span>Specialty Details</span>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
 
-            <div class="mb-3">
-                <label asp-for="Name" class="form-label">Name</label>
-                <input class="form-control" asp-for="Name">
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label">Name</label>
+                        <input class="form-control" asp-for="Name" placeholder="e.g. Cardiology" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
 
-            <div class="mb-3">
-                <label asp-for="CheckupPrice" class="form-label">Checkup Price</label>
-                <input class="form-control" asp-for="CheckupPrice">
-                <span asp-validation-for="CheckupPrice" class="text-danger"></span>
-            </div>
+                    <div class="col-md-6">
+                        <label asp-for="CheckupPrice" class="form-label">Checkup Price</label>
+                        <input class="form-control" asp-for="CheckupPrice" placeholder="0.00" />
+                        <span asp-validation-for="CheckupPrice" class="text-danger small"></span>
+                    </div>
+                </div>
 
-            <div class="mb-3">
-                <label asp-for="IsActive" class="form-label">IsActive</label>
-                <select class="form-select" asp-for="IsActive">
-                    <option value="true">true</option>
-                    <option value="false">false</option>
-                </select>
-                <span asp-validation-for="IsActive" class="text-danger"></span>
-            </div>
+                <div class="mb-4">
+                    <label asp-for="IsActive" class="form-label">Status</label>
+                    <select class="form-select" asp-for="IsActive">
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                    <span asp-validation-for="IsActive" class="text-danger small"></span>
+                </div>
 
-
-               
-            <button type="submit" class="btn btn-primary">Submit</button>
-        </form>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm px-3">
+                        <i class="fas fa-check me-1"></i> Save Specialty
+                    </button>
+                    <a asp-area="Admin" asp-controller="Specialties" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>

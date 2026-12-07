@@ -4,72 +4,84 @@
     ViewData["Title"] = "Update Patient";
 }
 
-<h1>Update Patient</h1>
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+        <h1 class="h3 m-0">Update Patient</h1>
+        <a asp-area="Admin" asp-controller="Patients" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to List
+        </a>
+    </div>
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-area="Admin"
-              asp-controller="Patients"
-              asp-action="Update"
-              asp-route-id="@Model.Id"
-              method="post">
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-user-edit me-1"></i>
+            <span>Edit Patient Details</span>
+        </div>
+        <div class="card-body">
+            <form asp-area="Admin"
+                  asp-controller="Patients"
+                  asp-action="Update"
+                  asp-route-id="@Model.Id"
+                  method="post">
 
-            <div asp-validation-summary="ModelOnly"
-                 class="text-danger"></div>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
 
-            <div class="mb-3">
-                <label asp-for="FName" class="form-label"></label>
-                <input asp-for="FName" class="form-control" />
-                <span asp-validation-for="FName"
-                      class="text-danger"></span>
-            </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="FName" class="form-label"></label>
+                        <input asp-for="FName" class="form-control" />
+                        <span asp-validation-for="FName" class="text-danger small"></span>
+                    </div>
 
-            <div class="mb-3">
-                <label asp-for="LName" class="form-label"></label>
-                <input asp-for="LName" class="form-control" />
-                <span asp-validation-for="LName"
-                      class="text-danger"></span>
-            </div>
+                    <div class="col-md-6">
+                        <label asp-for="LName" class="form-label"></label>
+                        <input asp-for="LName" class="form-control" />
+                        <span asp-validation-for="LName" class="text-danger small"></span>
+                    </div>
+                </div>
 
-            <div class="mb-3">
-                <label asp-for="NationalId" class="form-label"></label>
-                <input asp-for="NationalId" class="form-control" />
-                <span asp-validation-for="NationalId"
-                      class="text-danger"></span>
-            </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
 
-            <div class="mb-3">
-                <label asp-for="Phone" class="form-label"></label>
-                <input asp-for="Phone" class="form-control" />
-                <span asp-validation-for="Phone"
-                      class="text-danger"></span>
-            </div>
+                    <div class="col-md-6">
+                        <label asp-for="NationalId" class="form-label"></label>
+                        <input asp-for="NationalId" class="form-control" />
+                        <span asp-validation-for="NationalId" class="text-danger small"></span>
+                    </div>
+                </div>
 
-            <div class="mb-3">
-                <label asp-for="Age" class="form-label"></label>
-                <input asp-for="Age" class="form-control" />
-                <span asp-validation-for="Age"
-                      class="text-danger"></span>
-            </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="Age" class="form-label"></label>
+                        <input asp-for="Age" type="number" min="1" max="120" class="form-control" />
+                        <span asp-validation-for="Age" class="text-danger small"></span>
+                    </div>
 
-            <div class="mb-3">
-                <label asp-for="Gender" class="form-label"></label>
-                <input asp-for="Gender" class="form-control" />
-                <span asp-validation-for="Gender"
-                      class="text-danger"></span>
-            </div>
+                    <div class="col-md-6">
+                        <label asp-for="Gender" class="form-label"></label>
+                        <select asp-for="Gender" class="form-select">
+                            <option value="">-- Select Gender --</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                        <span asp-validation-for="Gender" class="text-danger small"></span>
+                    </div>
+                </div>
 
-            <button type="submit" class="btn btn-primary">
-                Update
-            </button>
-
-            <a asp-area="Admin"
-               asp-controller="Patients"
-               asp-action="Index"
-               class="btn btn-secondary">
-                Cancel
-            </a>
-        </form>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm px-3">
+                        <i class="fas fa-check me-1"></i> Update Patient
+                    </button>
+                    <a asp-area="Admin" asp-controller="Patients" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 

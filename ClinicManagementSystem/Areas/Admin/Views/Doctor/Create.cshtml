@@ -1,58 +1,81 @@
 ﻿@model CreateDoctorVM
-<div class="container">
-
-    <div class="row">
-        <div class="my-2 display-4">Create Doctor</div>
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+        <h1 class="h3 m-0">Create Doctor</h1>
+        <a asp-area="Admin" asp-controller="Doctor" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to List
+        </a>
     </div>
 
-    <div class="row">
-        <form method="post">
-            <div asp-validation-summary="All" class="text-danger"></div>
-            <div class="row">
-                <div class="mb-3 col-6">
-                    <label asp-for=" FirstName" class="form-label">First Name</label>
-                    <input class="form-control" asp-for=" FirstName">
-                    <span asp-validation-for=" FirstName" class="text-danger"></span>
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-user-md me-1"></i>
+            <span>Doctor Details</span>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="FirstName" class="form-label">First Name</label>
+                        <input class="form-control" asp-for="FirstName" placeholder="Enter first name" />
+                        <span asp-validation-for="FirstName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="LastName" class="form-label">Last Name</label>
+                        <input class="form-control" asp-for="LastName" placeholder="Enter last name" />
+                        <span asp-validation-for="LastName" class="text-danger small"></span>
+                    </div>
                 </div>
 
-                <div class="mb-3 col-6">
-                    <label asp-for=" LastName" class="form-label">Last Name</label>
-                    <input class="form-control" asp-for=" LastName">
-                    <span asp-validation-for=" LastName" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="row">
-                <div class="mb-3 col-6">
-                    <label asp-for=" Email" class="form-label">Email</label>
-                    <input class="form-control" asp-for=" Email">
-                    <span asp-validation-for=" Email" class="text-danger"></span>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <input class="form-control" asp-for="Email" placeholder="doctor@example.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Password" class="form-label">Password</label>
+                        <input class="form-control" asp-for="Password" type="password" placeholder="Enter password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
                 </div>
 
-                <div class="mb-3 col-6">
-                    <label asp-for="Password" class="form-label">Password</label>
-                    <input class="form-control" asp-for="Password" type="Password">
-                    <span asp-validation-for="Password" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="row">
-                <div class="mb-3 col-6">
-                    <label asp-for="WorkingHours" class="form-label">WorkingHours</label>
-                    <input class="form-control" asp-for="WorkingHours">
-                    <span asp-validation-for="WorkingHours" class="text-danger"></span>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="WorkingHours" class="form-label">Working Hours</label>
+                        <input class="form-control" asp-for="WorkingHours" placeholder="e.g. Sun - Thu, 10 AM - 4 PM" />
+                        <span asp-validation-for="WorkingHours" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SpecialtyId" class="form-label">Specialty</label>
+                        <select class="form-select" asp-for="SpecialtyId">
+                            <option value="">-- Select Specialty --</option>
+                            @if (Model.specialties is not null)
+                            {
+                                @foreach (var item in Model.specialties)
+                                {
+                                    <option value="@item.Id">@item.Name</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="SpecialtyId" class="text-danger small"></span>
+                    </div>
                 </div>
 
-                <div class="mb-3 col-6">
-                    <label asp-for=" SpecialtyId" class="form-label"></label>
-                    <select class="form-select" asp-for=" SpecialtyId">
-                        @foreach (var item in Model.specialties)
-                        {
-                            <option value="@item.Id">@item.Name </option>
-                        }
-                    </select>
-                    <span asp-validation-for="SpecialtyId" class="text-danger"></span>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm px-3">
+                        <i class="fas fa-check me-1"></i> Save Doctor
+                    </button>
+                    <a asp-area="Admin" asp-controller="Doctor" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                        Cancel
+                    </a>
                 </div>
-            </div>
-            <button type="submit" class="btn btn-primary">Submit</button>
-        </form>
+            </form>
+        </div>
     </div>
 </div>
