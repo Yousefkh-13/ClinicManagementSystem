@@ -5,33 +5,47 @@
 }
 
 <div class="container-fluid px-4">
-    <h1 class="mt-4">Medical Record Details</h1>
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+        <h1 class="h3 m-0">Medical Record Details</h1>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to List
+        </a>
+    </div>
 
     <div class="card mb-4">
-        <div class="card-header">Record #@Model.Id</div>
+        <div class="card-header">
+            <i class="fas fa-notes-medical me-1"></i>
+            <span>Record #@Model.Id</span>
+        </div>
         <div class="card-body">
-            <dl class="row">
-                <dt class="col-sm-3">Appointment ID</dt>
+            <dl class="row mb-4">
+                <dt class="col-sm-3 text-muted">Appointment ID</dt>
                 <dd class="col-sm-9">@Model.AppointmentId</dd>
 
-                <dt class="col-sm-3">Symptoms</dt>
+                <dt class="col-sm-3 text-muted">Symptoms</dt>
                 <dd class="col-sm-9">@Model.Symptoms</dd>
 
-                <dt class="col-sm-3">Diagnosis</dt>
+                <dt class="col-sm-3 text-muted">Diagnosis</dt>
                 <dd class="col-sm-9">@Model.Diagnosis</dd>
 
-                <dt class="col-sm-3">Prescription</dt>
+                <dt class="col-sm-3 text-muted">Prescription</dt>
                 <dd class="col-sm-9">@Model.Prescription</dd>
 
-                <dt class="col-sm-3">Doctor Notes</dt>
+                <dt class="col-sm-3 text-muted">Doctor Notes</dt>
                 <dd class="col-sm-9">@(Model.DoctorNotes ?? "No notes")</dd>
 
-                <dt class="col-sm-3">Created At</dt>
-                <dd class="col-sm-9">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+                <dt class="col-sm-3 text-muted">Created At</dt>
+                <dd class="col-sm-9 mb-0">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
             </dl>
 
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
-            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm px-3">
+                    <i class="fas fa-edit me-1"></i> Edit
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                    Back to List
+                </a>
+            </div>
         </div>
     </div>
 </div>
