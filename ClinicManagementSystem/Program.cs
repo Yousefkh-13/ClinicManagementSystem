@@ -1,4 +1,5 @@
 using ClinicManagementSystem.Data;
+using ClinicManagementSystem.Helpers;
 using ClinicManagementSystem.Repositories;
 using ClinicManagementSystem.Repositories.IRepositories;
 using ClinicManagementSystem.Servies;
@@ -16,9 +17,12 @@ namespace ClinicManagementSystem
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+            options.UseSqlServer("Server=db86857.public.databaseasp.net; Database=db86857; User Id=db86857; Password=4s-XkH3=?wC8; " +
+            "Encrypt=True; TrustServerCertificate=True; MultipleActiveResultSets=True;"));
 
-            builder.Services.AddDbContext<ClinicManagementSystem.Data.ApplicationDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            //builder.Services.AddDbContext<ClinicManagementSystem.Data.ApplicationDbContext>(options =>
+            //options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddScoped<IRepository<ApplicationUser>, Repository<ApplicationUser>>();
             builder.Services.AddScoped<IRepository<Specialty>, Repository<Specialty>>();
@@ -51,8 +55,6 @@ namespace ClinicManagementSystem
                 option.AccessDeniedPath = "/identity/account/AccessDenied";
             });
 
-
-
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -74,6 +76,12 @@ namespace ClinicManagementSystem
                 name: "default",
                 pattern: "{area=Admin}/{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var dbInitializer = scope.ServiceProvider.GetRequiredService<IDbInitializer>();
+                dbInitializer.Initialize(); // Runs migrations and seeds data
+            }
 
             app.Run();
         }

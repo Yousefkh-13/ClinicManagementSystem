@@ -18,13 +18,22 @@ namespace ClinicManagementSystem.Data
         public DbSet<Appointment> Appointments { get; set; }
         public DbSet<MedicalRecord> MedicalRecords { get; set; }
         public DbSet<ApplicationUserOTP> ApplicationUserOTPs { get; set; }
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        
+        //protected override void OnModelCreating(ModelBuilder modelBuilder)
+        //{
+        //    base.OnModelCreating(modelBuilder);
+
+        //    // Apply configurations from the assembly containing the ApplicationDbContext
+        //    modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+        //}
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            base.OnModelCreating(modelBuilder);
+            base.OnConfiguring(optionsBuilder);
 
-            // Apply configurations from the assembly containing the ApplicationDbContext
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
-
+            optionsBuilder.UseSqlServer("Server=db86857.public.databaseasp.net; Database=db86857; User Id=db86857; " +
+                "Password=4s-XkH3=?wC8; Encrypt=True; TrustServerCertificate=True; MultipleActiveResultSets=True;");
         }
     }
 }
