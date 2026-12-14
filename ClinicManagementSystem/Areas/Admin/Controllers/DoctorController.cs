@@ -1,10 +1,12 @@
 ﻿using ClinicManagementSystem.Repositories.IRepositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace ClinicManagementSystem.Areas.Admin.Controllers;
 
 [Area(AreaConstants.ADMIN_CONSTANT)]
+[Authorize(Roles = RoleConstants.ADMIN_ROLE)]
 public class DoctorController : Controller
 {
     private readonly IRepository<Doctor> _doctorRepository;
@@ -62,6 +64,7 @@ public class DoctorController : Controller
 
         var userResult = await _userManager.CreateAsync(user, createDoctorVM.Password);
 
+
         if (!userResult.Succeeded)
         {
             foreach (var item in userResult.Errors)
@@ -70,6 +73,8 @@ public class DoctorController : Controller
             createDoctorVM.specialties = _specialtyRepository.Get();
             return View(createDoctorVM);
         }
+
+        await _userManager.AddToRoleAsync(user, RoleConstants.DOCTOR_ROLE);
 
         var doctor = new Doctor()
         {

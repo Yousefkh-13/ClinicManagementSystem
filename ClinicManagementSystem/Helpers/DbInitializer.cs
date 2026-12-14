@@ -1,5 +1,4 @@
 ﻿using ClinicManagementSystem.Helpers;
-using Microsoft.AspNetCore.Identity;
 
 namespace ClinicManagementSystem.Data.DbInitializer;
 
@@ -28,10 +27,10 @@ public class DbInitializer : IDbInitializer
         // 2. Seed Roles
         string[] roles =
         [
-            RoleConstants.ADMIN,
-            RoleConstants.DOCTOR,
-            RoleConstants.RECEPTIONIST,
-            RoleConstants.PATIENT
+            RoleConstants.ADMIN_ROLE,
+            RoleConstants.DOCTOR_ROLE,
+            RoleConstants.RECEPTIONIST_ROLE,
+            RoleConstants.PATIENT_ROLE
         ];
 
         foreach (var role in roles)
@@ -58,7 +57,7 @@ public class DbInitializer : IDbInitializer
             var createResult = _userManager.CreateAsync(adminUser, "Abcd@1234#").GetAwaiter().GetResult();
             if (createResult.Succeeded)
             {
-                _userManager.AddToRoleAsync(adminUser, RoleConstants.ADMIN).GetAwaiter().GetResult();
+                _userManager.AddToRoleAsync(adminUser, RoleConstants.ADMIN_ROLE).GetAwaiter().GetResult();
             }
         }
 
@@ -78,7 +77,7 @@ public class DbInitializer : IDbInitializer
             var createResult = _userManager.CreateAsync(receptionUser, "Reception123#").GetAwaiter().GetResult();
             if (createResult.Succeeded)
             {
-                _userManager.AddToRoleAsync(receptionUser, RoleConstants.RECEPTIONIST).GetAwaiter().GetResult();
+                _userManager.AddToRoleAsync(receptionUser, RoleConstants.RECEPTIONIST_ROLE).GetAwaiter().GetResult();
             }
         }
     }

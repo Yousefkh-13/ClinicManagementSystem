@@ -1,10 +1,8 @@
 using ClinicManagementSystem.Data;
+using ClinicManagementSystem.Data.DbInitializer;
 using ClinicManagementSystem.Helpers;
 using ClinicManagementSystem.Repositories;
-using ClinicManagementSystem.Repositories.IRepositories;
 using ClinicManagementSystem.Servies;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 
 namespace ClinicManagementSystem
 {
@@ -17,13 +15,11 @@ namespace ClinicManagementSystem
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseSqlServer("Server=db86857.public.databaseasp.net; Database=db86857; User Id=db86857; Password=4s-XkH3=?wC8; " +
-            "Encrypt=True; TrustServerCertificate=True; MultipleActiveResultSets=True;"));
-
-            //builder.Services.AddDbContext<ClinicManagementSystem.Data.ApplicationDbContext>(options =>
-            //options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
+                options.UseSqlServer(connectionString));
             builder.Services.AddScoped<IRepository<ApplicationUser>, Repository<ApplicationUser>>();
             builder.Services.AddScoped<IRepository<Specialty>, Repository<Specialty>>();
             builder.Services.AddScoped<IRepository<Doctor>, Repository<Doctor>>();
@@ -31,6 +27,8 @@ namespace ClinicManagementSystem
             builder.Services.AddScoped<IRepository<Appointment>, Repository<Appointment>>();
             builder.Services.AddScoped<IRepository<MedicalRecord>, Repository<MedicalRecord>>();
             builder.Services.AddScoped<IRepository<ApplicationUserOTP>, Repository<ApplicationUserOTP>>();
+
+            builder.Services.AddScoped<IDbInitializer, DbInitializer>();
 
             // Add Identity Services (without Roles)
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>

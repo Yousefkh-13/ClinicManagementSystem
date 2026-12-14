@@ -4,9 +4,9 @@
     {
         public const string ADMIN_CONSTANT = "Admin";
         public const string IDENTITY_CONSTANT = "Identity";
-        public const string DOCTOR_AREA = "Doctor";
-        public const string PATIENT_AREA = "Patient";
-        public const string RECEPTIONIST_AREA = "Receptionist";
+        public const string DOCTOR_CONSTANT = "Doctor";
+        public const string PATIENT_CONSTANT = "Patient";
+        public const string RECEPTIONIST_CONSTANT = "Receptionist";
 
     }
 }

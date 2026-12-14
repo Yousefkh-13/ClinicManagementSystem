@@ -1,9 +1,11 @@
 ﻿using ClinicManagementSystem.Repositories;
 using ClinicManagementSystem.Repositories.IRepositories;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ClinicManagementSystem.Areas.Admin.Controllers;
 
 [Area(AreaConstants.ADMIN_CONSTANT)]
+[Authorize(Roles = RoleConstants.ADMIN_ROLE)]
 public class SpecialtiesController : Controller
 {
     private readonly IRepository<Specialty> _repository;

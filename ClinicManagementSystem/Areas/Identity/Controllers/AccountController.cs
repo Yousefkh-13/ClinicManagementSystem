@@ -1,10 +1,4 @@
-﻿using ClinicManagementSystem.Repositories.IRepositories;
-using ClinicManagementSystem.ViewModels;
-using Mapster;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
-
-namespace ClinicManagementSystem.Areas.Identity.Controllers
+﻿namespace ClinicManagementSystem.Areas.Identity.Controllers
 {
     [Area(AreaConstants.IDENTITY_CONSTANT)]
     public class AccountController : Controller
@@ -26,16 +20,31 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             _emailSender = emailSender;
         }
 
-        [HttpGet]
-        public IActionResult Register()
+        private async Task<IActionResult?> RedirectIfAuthenticatedAsync()
         {
-            if (User.Identity is not null && User.Identity.IsAuthenticated)
-                return RedirectToAction(nameof(Index), ControllerConstants.HOME_CONTROLLER, new { area = AreaConstants.ADMIN_CONSTANT });
+            if (User.Identity is { IsAuthenticated: true })
+            {
+                var currentUser = await _userManager.GetUserAsync(User);
+                if (currentUser is not null)
+                {
+                    return await RedirectBasedOnRoleAsync(currentUser);
+                }
+            }
+
+            return null;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Register()
+        {
+            var redirect = await RedirectIfAuthenticatedAsync();
+            if (redirect is not null) return redirect;
 
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterVM registerVM)
         {
             if (!ModelState.IsValid)
@@ -54,6 +63,8 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
                 }
                 return View(registerVM);
             }
+
+            await _userManager.AddToRoleAsync(user, RoleConstants.PATIENT_ROLE);
 
             {
                 //Generate email confirmation token
@@ -86,14 +97,16 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         }
 
         [HttpGet]
-        public IActionResult ResendConfirmation()
+        public async Task<IActionResult> ResendConfirmation()
         {
-            if (User.Identity is not null && User.Identity.IsAuthenticated)
-                return RedirectToAction(nameof(Index), ControllerConstants.HOME_CONTROLLER, new { area = AreaConstants.ADMIN_CONSTANT });
+            var redirect = await RedirectIfAuthenticatedAsync();
+            if (redirect is not null) return redirect;
+            
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResendConfirmation(ResendEmailConfirmationVM resendEmailConfirmationVM)
         {
             if (!ModelState.IsValid)
@@ -135,11 +148,16 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         }
 
         [HttpGet]
-        public IActionResult Login()
+        public async Task<IActionResult> Login()
         {
-            if (User.Identity is not null && User.Identity.IsAuthenticated)
-                return RedirectToAction(nameof(Index), ControllerConstants.HOME_CONTROLLER, new { area = AreaConstants.ADMIN_CONSTANT });
-
+            if (User.Identity is { IsAuthenticated: true })
+            {
+                var currentUser = await _userManager.GetUserAsync(User);
+                if (currentUser is not null)
+                {
+                    return await RedirectBasedOnRoleAsync(currentUser);
+                }
+            }
             return View();
         }
 
@@ -180,8 +198,10 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
                 ModelState.AddModelError(nameof(LoginVM.Password), "Invalid Password");
                 return View(loginVM);
             }
+
             TempData[NotificationConstants.SUCCESS_NOTIFICATION] = $"Welcome Back {user.FirstName} {user.LastName}";
-            return RedirectToAction(nameof(Index), ControllerConstants.HOME_CONTROLLER, new { area = AreaConstants.ADMIN_CONSTANT });
+            return await RedirectBasedOnRoleAsync(user);
+
         }
 
         [HttpPost]
@@ -194,15 +214,16 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         }
 
         [HttpGet]
-        public IActionResult ForgetPassword()
+        public async Task<IActionResult> ForgetPassword()
         {
-            if (User.Identity is not null && User.Identity.IsAuthenticated)
-                return RedirectToAction(nameof(Index), ControllerConstants.HOME_CONTROLLER, new { area = AreaConstants.ADMIN_CONSTANT });
+            var redirect = await RedirectIfAuthenticatedAsync();
+            if (redirect is not null) return redirect;
 
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ForgetPassword(ForgetPasswordVM forgetPasswordVM, CancellationToken ct = default)
         {
             if (!ModelState.IsValid)
@@ -235,10 +256,10 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         }
 
         [HttpGet]
-        public IActionResult ValidateOTP()
+        public async Task<IActionResult> ValidateOTP()
         {
-            if (User.Identity is not null && User.Identity.IsAuthenticated)
-                return RedirectToAction(nameof(Index), ControllerConstants.HOME_CONTROLLER, new { area = AreaConstants.ADMIN_CONSTANT });
+            var redirect = await RedirectIfAuthenticatedAsync();
+            if (redirect is not null) return redirect;
 
             if (TempData["RedirectToValidateOTP"] is null)
                 return NotFound();
@@ -246,6 +267,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ValidateOTP(ValidateOTPVM validateOTP)
         {
             if (!ModelState.IsValid)
@@ -277,10 +299,10 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         }
 
         [HttpGet]
-        public IActionResult NewPassword()
+        public async Task<IActionResult> NewPassword()
         {
-            if (User.Identity is not null && User.Identity.IsAuthenticated)
-                return RedirectToAction(nameof(Index), ControllerConstants.HOME_CONTROLLER, new { area = AreaConstants.ADMIN_CONSTANT });
+            var redirect = await RedirectIfAuthenticatedAsync();
+            if (redirect is not null) return redirect;
 
             var userId = Request.Cookies["userId"];
             if (string.IsNullOrEmpty(userId))
@@ -289,6 +311,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> NewPassword(NewPasswordVM newPasswordVM)
         {
             if (!ModelState.IsValid)
@@ -321,6 +344,23 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         public IActionResult AccessDenied()
         {
             return View();
+        }
+
+        private async Task<IActionResult> RedirectBasedOnRoleAsync(ApplicationUser user)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+
+            if (roles.Contains(RoleConstants.ADMIN_ROLE) || roles.Contains(RoleConstants.RECEPTIONIST_ROLE))
+            {
+                return RedirectToAction(nameof(Index), ControllerConstants.HOME_CONTROLLER, new { area = AreaConstants.ADMIN_CONSTANT });
+            }
+
+            if (roles.Contains(RoleConstants.DOCTOR_ROLE))
+            {
+                return RedirectToAction("Index", "Appointments", new { area = AreaConstants.DOCTOR_CONSTANT });
+            }
+
+            return RedirectToAction("Index", "Home", new { area = AreaConstants.PATIENT_CONSTANT });
         }
     }
 }

@@ -1,12 +1,14 @@
 ﻿
 using ClinicManagementSystem.Data;
 using ClinicManagementSystem.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicManagementSystem.Areas.Admin.Controllers
 {
     [Area(AreaConstants.ADMIN_CONSTANT)]
+    [Authorize(Roles = $"{RoleConstants.ADMIN_ROLE},{RoleConstants.RECEPTIONIST_ROLE}")]
     public class PatientsController : Controller
     {
         private readonly ApplicationDbContext _context;

@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ClinicManagementSystem.Areas.Admin.Controllers
 {
     [Area(AreaConstants.ADMIN_CONSTANT)]
+    [Authorize(Roles = $"{RoleConstants.ADMIN_ROLE},{RoleConstants.DOCTOR_ROLE}")]
     public class MedicalRecordsController : Controller
     {
         private readonly IRepository<MedicalRecord> _medicalRecord;
