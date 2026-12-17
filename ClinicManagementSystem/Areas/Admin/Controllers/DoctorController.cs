@@ -12,16 +12,18 @@ public class DoctorController : Controller
     private readonly IRepository<Doctor> _doctorRepository;
     private readonly IRepository<Specialty> _specialtyRepository;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IEmailSender _emailSender;
     public DoctorController
         (
             IRepository<Doctor> doctorRepository,
             IRepository<Specialty> specialtyRepository,
-            UserManager<ApplicationUser> userManager
-        )
+            UserManager<ApplicationUser> userManager,
+            IEmailSender emailSender)
     {
         _doctorRepository = doctorRepository;
         _specialtyRepository = specialtyRepository;
         _userManager = userManager;
+        _emailSender = emailSender;
     }
 
     [HttpGet]
@@ -104,7 +106,30 @@ public class DoctorController : Controller
         }
 
         TempData["success"] = "Doctor Created Successfully";
-         await _doctorRepository.CommitAsync(ct);
+
+        var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+
+        var link = Url.Action(
+            nameof(AccountController.Confirm),
+            ControllerConstants.ACCOUNT_CONTROLLER,
+            new
+            {
+                area = AreaConstants.IDENTITY_CONSTANT,
+                id = user.Id,
+                token
+            },
+            Request.Scheme
+        );
+
+        var body = $@"
+        <h2>Welcome Doctor</h2>
+        <p>Your account has been created.</p>
+        <p>Please click the link below to activate your account and set your password.</p>
+        <a href='{link}'>Activate Account</a>";
+
+        await _emailSender.SendEmailAsync(user.Email!,"Activate Your Doctor Account", body);
+
+        await _doctorRepository.CommitAsync(ct);
         return RedirectToAction(nameof(Index));
     }
 
