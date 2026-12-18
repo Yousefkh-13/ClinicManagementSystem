@@ -1,4 +1,6 @@
-﻿namespace ClinicManagementSystem.Areas.Identity.Controllers
+﻿using Microsoft.AspNetCore.Authorization;
+
+namespace ClinicManagementSystem.Areas.Identity.Controllers
 {
     [Area(AreaConstants.IDENTITY_CONSTANT)]
     public class AccountController : Controller
@@ -340,9 +342,12 @@
 
             return RedirectToAction(nameof(Login));
         }
-
-        public IActionResult AccessDenied()
+        
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult AccessDenied(string? returnUrl = null)
         {
+            ViewData["ReturnUrl"] = returnUrl;
             return View();
         }
 

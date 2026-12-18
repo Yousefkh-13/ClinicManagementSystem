@@ -1,5 +1,5 @@
-﻿@model ClinicManagementSystem.Models.Patient
-
+﻿@using ClinicManagementSystem.Areas.Admin.Controllers
+@model UpdatePatientVM
 @{
     ViewData["Title"] = "Update Patient";
 }
@@ -7,7 +7,10 @@
 <div class="container-fluid px-4">
     <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
         <h1 class="h3 m-0">Update Patient</h1>
-        <a asp-area="Admin" asp-controller="Patients" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <a asp-area="@AreaConstants.ADMIN_CONSTANT"
+           asp-controller="Patients"
+           asp-action="@nameof(PatientsController.Index)"
+           class="btn btn-outline-secondary btn-sm">
             <i class="fas fa-arrow-left me-1"></i> Back to List
         </a>
     </div>
@@ -18,13 +21,15 @@
             <span>Edit Patient Details</span>
         </div>
         <div class="card-body">
-            <form asp-area="Admin"
+            <form asp-area="@AreaConstants.ADMIN_CONSTANT"
                   asp-controller="Patients"
-                  asp-action="Update"
+                  asp-action="@nameof(PatientsController.Update)"
                   asp-route-id="@Model.Id"
                   method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
 
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
@@ -76,7 +81,10 @@
                     <button type="submit" class="btn btn-primary btn-sm px-3">
                         <i class="fas fa-check me-1"></i> Update Patient
                     </button>
-                    <a asp-area="Admin" asp-controller="Patients" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                    <a asp-area="@AreaConstants.ADMIN_CONSTANT"
+                       asp-controller="Patients"
+                       asp-action="@nameof(PatientsController.Index)"
+                       class="btn btn-outline-secondary btn-sm">
                         Cancel
                     </a>
                 </div>

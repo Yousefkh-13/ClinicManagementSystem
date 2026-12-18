@@ -1,152 +1,262 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using ClinicManagementSystem.Helpers;
+using Microsoft.AspNetCore.Authorization;
 
-namespace ClinicManagementSystem.Areas.Admin.Controllers
+namespace ClinicManagementSystem.Areas.Admin.Controllers;
+
+[Area(AreaConstants.ADMIN_CONSTANT)]
+[Authorize(Roles = $"{RoleConstants.ADMIN_ROLE},{RoleConstants.DOCTOR_ROLE}")]
+public class MedicalRecordsController : Controller
 {
-    [Area(AreaConstants.ADMIN_CONSTANT)]
-    [Authorize(Roles = $"{RoleConstants.ADMIN_ROLE},{RoleConstants.DOCTOR_ROLE}")]
-    public class MedicalRecordsController : Controller
+    private readonly IRepository<MedicalRecord> _medicalRecordRepository;
+    private readonly IRepository<Appointment> _appointmentRepository;
+    private readonly ClinicAccessHelper _accessHelper;
+
+    public MedicalRecordsController(
+        IRepository<MedicalRecord> medicalRecordRepository,
+        IRepository<Appointment> appointmentRepository,
+        ClinicAccessHelper accessHelper)
     {
-        private readonly IRepository<MedicalRecord> _medicalRecord;
-        private readonly IRepository<Appointment> _appointment;
+        _medicalRecordRepository = medicalRecordRepository;
+        _appointmentRepository = appointmentRepository;
+        _accessHelper = accessHelper;
+    }
 
-        public MedicalRecordsController(
-            IRepository<MedicalRecord> medicalRecord,
-            IRepository<Appointment> appointment)
+    [HttpGet]
+    public async Task<IActionResult> Index(CancellationToken ct = default)
+    {
+        var query = _medicalRecordRepository.Get(
+            includes: [m => m.Appointment],
+            tracked: false);
+
+        if (!ClinicAccessHelper.IsAdmin(User))
         {
-            _medicalRecord = medicalRecord;
-            _appointment = appointment;
+            var doctorId = await _accessHelper.GetCurrentDoctorIdAsync(User, ct);
+            if (!doctorId.HasValue)
+                return Forbid();
+
+            query = query.Where(m => m.Appointment.DoctorId == doctorId.Value);
         }
 
-        //  عرض كل السجلات الطبية (Index)
-        public async Task<IActionResult> Index()
-        {
-            var records = await _medicalRecord.Get(
-                includes: new Expression<Func<MedicalRecord, object>>[] { m => m.Appointment },
-                tracked: false
-            ).ToListAsync();
+        var records = await query
+            .OrderByDescending(m => m.CreatedAt)
+            .ToListAsync(ct);
 
-            return View(records);
+        return View(records);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, CancellationToken ct = default)
+    {
+        var record = _medicalRecordRepository.GetOne(
+            expression: m => m.Id == id,
+            includes: [m => m.Appointment],
+            tracked: false);
+
+        if (record is null)
+            return NotFound();
+
+        if (!await _accessHelper.CanAccessAppointmentAsync(User, record.Appointment, ct))
+            return Forbid();
+
+        return View(record);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Create(CancellationToken ct = default)
+    {
+        await PopulateAppointmentsDropDownAsync(ct: ct);
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(MedicalRecord model, CancellationToken ct = default)
+    {
+        ModelState.Remove(nameof(MedicalRecord.Appointment));
+
+        var appointment = _appointmentRepository.GetOne(
+            expression: a => a.Id == model.AppointmentId,
+            tracked: false);
+
+        if (appointment is null)
+        {
+            ModelState.AddModelError(nameof(MedicalRecord.AppointmentId), "Selected appointment does not exist.");
+        }
+        else if (!await _accessHelper.CanAccessAppointmentAsync(User, appointment, ct))
+        {
+            return Forbid();
         }
 
-        //  عرض تفاصيل سجل طبي واحد (Details)
-        public IActionResult Details(int id)
+        var existingRecord = _medicalRecordRepository.GetOne(
+            expression: m => m.AppointmentId == model.AppointmentId,
+            tracked: false);
+
+        if (existingRecord is not null)
         {
-            var record = _medicalRecord.GetOne(
-                expression: m => m.Id == id,
-                includes: new Expression<Func<MedicalRecord, object>>[] { m => m.Appointment },
-                tracked: false
-            );
-
-            if (record == null)
-                return NotFound();
-
-            return View(record);
+            ModelState.AddModelError(nameof(MedicalRecord.AppointmentId), "This appointment already has a medical record.");
         }
 
-        //  فتح صفحة إضافة سجل طبي جديد (Create - GET)
-        [HttpGet]
-        public IActionResult Create()
+        if (!ModelState.IsValid)
         {
-            PopulateAppointmentsDropDown();
-            return View();
+            await PopulateAppointmentsDropDownAsync(model.AppointmentId, ct);
+            return View(model);
         }
 
-        //  حفظ السجل الطبي الجديد (Create - POST)
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(MedicalRecord model)
-        {
-            // التأكد إن الحجز ملوش سجل طبي مسجل قبل كده (علاقة 1:1)
-            var existingRecord = _medicalRecord.GetOne(
-                expression: m => m.AppointmentId == model.AppointmentId,
-                tracked: false
-            );
+        model.CreatedAt = DateTime.UtcNow;
 
-            if (existingRecord != null)
+        var created = await _medicalRecordRepository.CreateAsync(model, ct);
+        if (!created)
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not create the medical record.";
+            await PopulateAppointmentsDropDownAsync(model.AppointmentId, ct);
+            return View(model);
+        }
+
+        var savedRows = await _medicalRecordRepository.CommitAsync(ct);
+        if (savedRows <= 0)
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not save the medical record to the database.";
+            await PopulateAppointmentsDropDownAsync(model.AppointmentId, ct);
+            return View(model);
+        }
+
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Medical record created successfully";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id, CancellationToken ct = default)
+    {
+        var record = _medicalRecordRepository.GetOne(
+            expression: m => m.Id == id,
+            includes: [m => m.Appointment],
+            tracked: false);
+
+        if (record is null)
+            return NotFound();
+
+        if (!await _accessHelper.CanAccessAppointmentAsync(User, record.Appointment, ct))
+            return Forbid();
+
+        await PopulateAppointmentsDropDownAsync(record.AppointmentId, ct);
+        return View(record);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, MedicalRecord model, CancellationToken ct = default)
+    {
+        if (id != model.Id)
+            return BadRequest();
+
+        ModelState.Remove(nameof(MedicalRecord.Appointment));
+
+        var existingRecord = _medicalRecordRepository.GetOne(
+            expression: m => m.Id == id,
+            includes: [m => m.Appointment],
+            tracked: true);
+
+        if (existingRecord is null)
+            return NotFound();
+
+        if (!await _accessHelper.CanAccessAppointmentAsync(User, existingRecord.Appointment, ct))
+            return Forbid();
+
+        if (!ModelState.IsValid)
+        {
+            await PopulateAppointmentsDropDownAsync(model.AppointmentId, ct);
+            return View(model);
+        }
+
+        if (model.AppointmentId != existingRecord.AppointmentId)
+        {
+            var newAppointment = _appointmentRepository.GetOne(a => a.Id == model.AppointmentId, tracked: false);
+            if (newAppointment is null)
             {
-                ModelState.AddModelError("AppointmentId", "This appointment already has a medical record.");
-            }
-
-            // تجاهل التحقق من Navigation Property لو موجودة في الموديل
-            ModelState.Remove(nameof(MedicalRecord.Appointment));
-
-            if (!ModelState.IsValid)
-            {
-                PopulateAppointmentsDropDown(model.AppointmentId);
+                ModelState.AddModelError(nameof(MedicalRecord.AppointmentId), "Selected appointment does not exist.");
+                await PopulateAppointmentsDropDownAsync(model.AppointmentId, ct);
                 return View(model);
             }
 
-            model.CreatedAt = DateTime.Now;
-            await _medicalRecord.CreateAsync(model);
-            await _medicalRecord.CommitAsync();
+            if (!await _accessHelper.CanAccessAppointmentAsync(User, newAppointment, ct))
+                return Forbid();
+        }
 
+        existingRecord.Symptoms = model.Symptoms;
+        existingRecord.Diagnosis = model.Diagnosis;
+        existingRecord.Prescription = model.Prescription;
+        existingRecord.DoctorNotes = model.DoctorNotes;
+        existingRecord.AppointmentId = model.AppointmentId;
+
+        var updated = _medicalRecordRepository.Update(existingRecord);
+        if (!updated)
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not update the medical record.";
+            await PopulateAppointmentsDropDownAsync(model.AppointmentId, ct);
+            return View(model);
+        }
+
+        var savedRows = await _medicalRecordRepository.CommitAsync(ct);
+        if (savedRows <= 0)
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not save medical record changes.";
+            await PopulateAppointmentsDropDownAsync(model.AppointmentId, ct);
+            return View(model);
+        }
+
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Medical record updated successfully";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct = default)
+    {
+        var record = _medicalRecordRepository.GetOne(
+            expression: m => m.Id == id,
+            includes: [m => m.Appointment],
+            tracked: true);
+
+        if (record is null)
+            return NotFound();
+
+        if (!await _accessHelper.CanAccessAppointmentAsync(User, record.Appointment, ct))
+            return Forbid();
+
+        var deleted = _medicalRecordRepository.Delete(record);
+        if (!deleted)
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not delete the medical record.";
             return RedirectToAction(nameof(Index));
         }
 
-        //  فتح صفحة تعديل سجل طبي (Edit - GET)
-        [HttpGet]
-        public IActionResult Edit(int id)
+        var savedRows = await _medicalRecordRepository.CommitAsync(ct);
+        if (savedRows <= 0)
         {
-            var record = _medicalRecord.GetOne(expression: m => m.Id == id);
-            if (record == null)
-                return NotFound();
-
-            PopulateAppointmentsDropDown(record.AppointmentId);
-            return View(record);
-        }
-
-        //  حفظ التعديلات (Edit - POST)
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, MedicalRecord model)
-        {
-            if (id != model.Id)
-                return BadRequest();
-
-            ModelState.Remove(nameof(MedicalRecord.Appointment));
-
-            if (!ModelState.IsValid)
-            {
-                PopulateAppointmentsDropDown(model.AppointmentId);
-                return View(model);
-            }
-
-            var existingRecord = _medicalRecord.GetOne(expression: m => m.Id == id);
-            if (existingRecord == null)
-                return NotFound();
-
-            existingRecord.Symptoms = model.Symptoms;
-            existingRecord.Diagnosis = model.Diagnosis;
-            existingRecord.Prescription = model.Prescription;
-            existingRecord.DoctorNotes = model.DoctorNotes;
-            existingRecord.AppointmentId = model.AppointmentId;
-
-            _medicalRecord.Update(existingRecord);
-            await _medicalRecord.CommitAsync();
-
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Unable to delete the medical record.";
             return RedirectToAction(nameof(Index));
         }
 
-        //  حذف سجل طبي (Delete - POST)
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Medical record deleted successfully";
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task PopulateAppointmentsDropDownAsync(object? selectedAppointment = null, CancellationToken ct = default)
+    {
+        var query = _appointmentRepository.Get(tracked: false);
+
+        if (!ClinicAccessHelper.IsAdmin(User))
         {
-            var record = _medicalRecord.GetOne(expression: m => m.Id == id);
-            if (record == null)
-                return NotFound();
-
-            _medicalRecord.Delete(record);
-            await _medicalRecord.CommitAsync();
-
-            return RedirectToAction(nameof(Index));
+            var doctorId = await _accessHelper.GetCurrentDoctorIdAsync(User, ct);
+            query = doctorId.HasValue
+                ? query.Where(a => a.DoctorId == doctorId.Value)
+                : query.Where(a => false);
         }
 
-        private void PopulateAppointmentsDropDown(object? selectedAppointment = null)
-        {
-            var appointments = _appointment.Get(tracked: false).ToList();
-            ViewBag.Appointments = new SelectList(appointments, nameof(Appointment.Id), nameof(Appointment.Id), selectedAppointment);
-        }
+        var appointments = await query
+            .OrderByDescending(a => a.AppointmentDate)
+            .ToListAsync(ct);
+
+        ViewBag.Appointments = new SelectList(appointments, nameof(Appointment.Id), nameof(Appointment.Id), selectedAppointment);
     }
 }

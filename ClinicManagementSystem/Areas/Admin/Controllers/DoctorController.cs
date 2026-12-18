@@ -1,7 +1,4 @@
-﻿using ClinicManagementSystem.Repositories.IRepositories;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
+﻿using Microsoft.AspNetCore.Authorization;
 
 namespace ClinicManagementSystem.Areas.Admin.Controllers;
 
@@ -53,18 +50,70 @@ public class DoctorController : Controller
             createDoctorVM.specialties = _specialtyRepository.Get();
             return View(createDoctorVM);
         }
+        #region Without try and catch to check user deletion if doctor creation fails
+        //var user = new ApplicationUser()
+        //{
+        //    FirstName = createDoctorVM.FirstName,
+        //    LastName = createDoctorVM.LastName,
+        //    Email = createDoctorVM.Email,
+        //    UserName = createDoctorVM.Email
+        //};
 
-        var user = new ApplicationUser()
+        //var userResult = await _userManager.CreateAsync(user, createDoctorVM.Password);
+
+
+        //if (!userResult.Succeeded)
+        //{
+        //    foreach (var item in userResult.Errors)
+        //        ModelState.AddModelError(string.Empty, item.Description);
+
+        //    createDoctorVM.specialties = _specialtyRepository.Get();
+        //    return View(createDoctorVM);
+        //}
+
+        //await _userManager.AddToRoleAsync(user, RoleConstants.DOCTOR_ROLE);
+
+        //var doctor = new Doctor()
+        //{
+        //    UserId = user.Id,
+        //    WorkingHours = createDoctorVM.WorkingHours,
+        //    SpecialtyId = createDoctorVM.SpecialtyId
+        //};
+
+        //var doctorResult = await _doctorRepository.CreateAsync(doctor, ct);
+
+        //if (!doctorResult)
+        //{
+        //    var deleteResult = await _userManager.DeleteAsync(user);
+
+        //    if (!deleteResult.Succeeded)
+        //    {
+        //        ModelState.AddModelError(string.Empty,
+        //            "Doctor creation failed, and User deletion failed.");
+        //    }
+        //    else
+        //    {
+        //        ModelState.AddModelError(string.Empty, "Doctor creation failed.");
+        //    }
+
+        //    createDoctorVM.specialties = _specialtyRepository.Get();
+        //    return View(createDoctorVM);
+        //}
+
+        //TempData["success"] = "Doctor Created Successfully";
+        //await _doctorRepository.CommitAsync(ct);
+        //return RedirectToAction(nameof(Index));
+        #endregion
+
+        var user = new ApplicationUser
         {
             FirstName = createDoctorVM.FirstName,
             LastName = createDoctorVM.LastName,
             Email = createDoctorVM.Email,
-            UserName = createDoctorVM.Email
+            UserName = createDoctorVM.Email,
         };
 
         var userResult = await _userManager.CreateAsync(user, createDoctorVM.Password);
-
-
         if (!userResult.Succeeded)
         {
             foreach (var item in userResult.Errors)
@@ -74,38 +123,46 @@ public class DoctorController : Controller
             return View(createDoctorVM);
         }
 
-        await _userManager.AddToRoleAsync(user, RoleConstants.DOCTOR_ROLE);
-
-        var doctor = new Doctor()
+        var roleResult = await _userManager.AddToRoleAsync(user, RoleConstants.DOCTOR_ROLE);
+        if (!roleResult.Succeeded)
         {
-            UserId = user.Id,
-            WorkingHours = createDoctorVM.WorkingHours,
-            SpecialtyId = createDoctorVM.SpecialtyId
-        };
-
-        var doctorResult = await _doctorRepository.CreateAsync(doctor, ct);
-
-        if (!doctorResult)
-        {
-            var deleteResult = await _userManager.DeleteAsync(user);
-
-            if (!deleteResult.Succeeded)
-            {
-                ModelState.AddModelError(string.Empty,
-                    "Doctor creation failed, and User deletion failed.");
-            }
-            else
-            {
-                ModelState.AddModelError(string.Empty, "Doctor creation failed.");
-            }
-
+            await _userManager.DeleteAsync(user);
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Failed to assign Doctor role.";
+            ModelState.AddModelError(string.Empty, "Failed to assign Doctor role.");
             createDoctorVM.specialties = _specialtyRepository.Get();
             return View(createDoctorVM);
         }
+        try
+        {
+            var doctor = new Doctor
+            {
+                UserId = user.Id,
+                WorkingHours = createDoctorVM.WorkingHours,
+                SpecialtyId = createDoctorVM.SpecialtyId
+            };
 
-        TempData["success"] = "Doctor Created Successfully";
-         await _doctorRepository.CommitAsync(ct);
-        return RedirectToAction(nameof(Index));
+            var doctorResult = await _doctorRepository.CreateAsync(doctor, ct);
+            if (!doctorResult)
+            {
+                await _userManager.DeleteAsync(user);
+                TempData[NotificationConstants.ERROR_NOTIFICATION] = "Doctor creation failed.";
+                ModelState.AddModelError(string.Empty, "Doctor creation failed.");
+                createDoctorVM.specialties = _specialtyRepository.Get();
+                return View(createDoctorVM);
+            }
+
+            await _doctorRepository.CommitAsync(ct);
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Doctor Created Successfully";
+            return RedirectToAction(nameof(Index));
+        }
+        catch
+        {
+            await _userManager.DeleteAsync(user);
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "An unexpected error occurred while creating the doctor.";
+            ModelState.AddModelError(string.Empty, "An unexpected error occurred while creating the doctor.");
+            createDoctorVM.specialties = _specialtyRepository.Get();
+            return View(createDoctorVM);
+        }
     }
 
     [HttpGet]
@@ -125,10 +182,8 @@ public class DoctorController : Controller
             FirstName = doctor.User.FirstName,
             LastName = doctor.User.LastName,
             Email = doctor.User.Email!,
-
             WorkingHours = doctor.WorkingHours,
             SpecialtyId = doctor.SpecialtyId,
-
             specialties = _specialtyRepository.Get()
         };
 
@@ -158,7 +213,6 @@ public class DoctorController : Controller
         doctor.User.UserName = updateDoctorVM.Email;
 
         var userResult = await _userManager.UpdateAsync(doctor.User);
-
         if (!userResult.Succeeded)
         {
             foreach (var item in userResult.Errors)
@@ -167,16 +221,23 @@ public class DoctorController : Controller
             updateDoctorVM.specialties = _specialtyRepository.Get();
             return View(updateDoctorVM);
         }
+        try
+        {
+            // Update Doctor Data
+            doctor.WorkingHours = updateDoctorVM.WorkingHours;
+            doctor.SpecialtyId = updateDoctorVM.SpecialtyId;
 
-        // Update Doctor Data
-        doctor.WorkingHours = updateDoctorVM.WorkingHours;
-        doctor.SpecialtyId = updateDoctorVM.SpecialtyId;
-
-        await _doctorRepository.CommitAsync();
-
-        TempData["success"] = "Doctor Updated Successfully";
-
-        return RedirectToAction(nameof(Index));
+            await _doctorRepository.CommitAsync();
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Doctor Updated Successfully";
+            return RedirectToAction(nameof(Index));
+        }
+        catch
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "An unexpected error occurred while updating the doctor.";
+            ModelState.AddModelError(string.Empty, "An unexpected error occurred while updating the doctor.");
+            updateDoctorVM.specialties = _specialtyRepository.Get();
+            return View(updateDoctorVM);
+        }
     }
 
     [HttpPost]
@@ -188,12 +249,16 @@ public class DoctorController : Controller
         if (doctor == null)
             return NotFound();
 
-        doctor.IsDeleted = true;
-
-        await _doctorRepository.CommitAsync();
-
-        TempData["success"] = "Doctor Deleted Successfully";
-
+        try
+        {
+            doctor.IsDeleted = true;
+            await _doctorRepository.CommitAsync();
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Doctor Deleted Successfully";
+        }
+        catch
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "An unexpected error occurred while deleting the doctor.";
+        }
         return RedirectToAction(nameof(Index));
     }
 }

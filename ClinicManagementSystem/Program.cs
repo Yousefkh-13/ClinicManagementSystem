@@ -29,6 +29,8 @@ namespace ClinicManagementSystem
             builder.Services.AddScoped<IRepository<ApplicationUserOTP>, Repository<ApplicationUserOTP>>();
 
             builder.Services.AddScoped<IDbInitializer, DbInitializer>();
+            builder.Services.AddScoped<ClinicAccessHelper>();
+
 
             // Add Identity Services (without Roles)
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>

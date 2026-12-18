@@ -1,256 +1,264 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 
-namespace ClinicManagementSystem.Areas.Admin.Controllers
+namespace ClinicManagementSystem.Areas.Admin.Controllers;
+
+[Area(AreaConstants.ADMIN_CONSTANT)]
+[Authorize(Roles = $"{RoleConstants.ADMIN_ROLE},{RoleConstants.RECEPTIONIST_ROLE}")]
+public class AppointmentsController : Controller
 {
-    [Area(AreaConstants.ADMIN_CONSTANT)]
-    [Authorize(Roles = $"{RoleConstants.ADMIN_ROLE},{RoleConstants.RECEPTIONIST_ROLE}")]
-    public class AppointmentsController : Controller
+    private readonly IRepository<Appointment> _appointmentRepository;
+    private readonly IRepository<Patient> _patientRepository;
+    private readonly IRepository<Doctor> _doctorRepository;
+
+    public AppointmentsController(
+        IRepository<Appointment> appointmentRepository,
+        IRepository<Patient> patientRepository,
+        IRepository<Doctor> doctorRepository)
     {
-        private readonly IRepository<Appointment> _appointment;
-        private readonly IRepository<Patient> _patient;
-        private readonly IRepository<Doctor> _doctor;
+        _appointmentRepository = appointmentRepository;
+        _patientRepository = patientRepository;
+        _doctorRepository = doctorRepository;
+    }
 
-        public AppointmentsController(
-            IRepository<Appointment> appointment,
-            IRepository<Patient> patient,
-            IRepository<Doctor> doctor)
-        {
-            _appointment = appointment;
-            _patient = patient;
-            _doctor = doctor;
-        }
-
-        // GET: Admin/Appointments
-        // This method retrieves a list of all appointments from the database,
-        // including related entities such as Patient, Doctor, CreatedByUser, and MedicalRecord.
-        public async Task<IActionResult> Index()
-        {
-            var appointments = await _appointment.Get(
+    [HttpGet]
+    public async Task<IActionResult> Index(CancellationToken ct = default)
+    {
+        var appointments = await _appointmentRepository.Get(
                 includes: [a => a.Patient, a => a.Doctor, a => a.CreatedByUser, a => a.MedicalRecord!],
                 tracked: false,
                 ignoreFilters: true)
-                .OrderByDescending(a => a.AppointmentDate)
-                .ToListAsync();
+            .OrderByDescending(a => a.AppointmentDate)
+            .ToListAsync(ct);
 
-            return View(appointments);
-        }
+        return View(appointments);
+    }
 
-        // GET: Admin/Appointments/Create
-        [HttpGet]
-        public async Task<IActionResult> Create()
+    [HttpGet]
+    public async Task<IActionResult> Create(CancellationToken ct = default)
+    {
+        await LoadSelectListsAsync(ct: ct);
+        return View(new Appointment
         {
-            await LoadSelectListsAsync();
-            return View(new Appointment
-            {
-                AppointmentDate = DateTime.Now.AddHours(1),
-                AppointmentStatus = "Scheduled"
-            });
-        }
+            AppointmentDate = DateTime.Now.AddHours(1),
+            AppointmentStatus = "Scheduled"
+        });
+    }
 
-        // POST: Admin/Appointments/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Appointment appointment)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(Appointment appointment, CancellationToken ct = default)
+    {
+        ModelState.Remove(nameof(Appointment.Patient));
+        ModelState.Remove(nameof(Appointment.Doctor));
+        ModelState.Remove(nameof(Appointment.CreatedByUser));
+        ModelState.Remove(nameof(Appointment.CreatedByUserId));
+        ModelState.Remove(nameof(Appointment.MedicalRecord));
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Challenge();
+
+        appointment.CreatedByUserId = userId;
+
+        await ValidateAppointmentAsync(appointment, ct: ct);
+
+        if (!ModelState.IsValid)
         {
-            // We'll configure the navigation fields and the CreatedByUserId on the server
-            ModelState.Remove(nameof(Appointment.Patient));
-            ModelState.Remove(nameof(Appointment.Doctor));
-            ModelState.Remove(nameof(Appointment.CreatedByUser));
-            ModelState.Remove(nameof(Appointment.CreatedByUserId));
-            ModelState.Remove(nameof(Appointment.MedicalRecord));
-
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId))
-            {
-                return Challenge();
-            }
-
-            appointment.CreatedByUserId = userId;
-
-            await ValidateAppointmentAsync(appointment);
-
-            if (!ModelState.IsValid)
-            {
-                await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId);
-                return View(appointment);
-            }
-
-            var created = await _appointment.CreateAsync(appointment);
-            if (!created)
-            {
-                TempData["Error"] = "Could not save the appointment.";
-                await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId);
-                return View(appointment);
-            }
-
-            await _appointment.CommitAsync();
-            TempData["Success"] = "Appointment created successfully.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        // GET: Admin/Appointments/Update/5
-        [HttpGet]
-        public async Task<IActionResult> Update(int id)
-        {
-            var appointment = _appointment.GetOne(
-                a => a.Id == id,
-                includes: [a => a.MedicalRecord!],
-                tracked: false,
-                ignoreFilters: true);
-
-            if (appointment is null)
-            {
-                return NotFound();
-            }
-
-            await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId);
+            await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId, appointment.AppointmentStatus, ct);
             return View(appointment);
         }
 
-        // POST: Admin/Appointments/Update/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Update(int id, Appointment appointment)
+        var created = await _appointmentRepository.CreateAsync(appointment, ct);
+        if (!created)
         {
-            if (id != appointment.Id)
-            {
-                return BadRequest();
-            }
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not save the appointment.";
+            await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId, appointment.AppointmentStatus, ct);
+            return View(appointment);
+        }
 
-            ModelState.Remove(nameof(Appointment.Patient));
-            ModelState.Remove(nameof(Appointment.Doctor));
-            ModelState.Remove(nameof(Appointment.CreatedByUser));
-            ModelState.Remove(nameof(Appointment.MedicalRecord));
+        var savedRows = await _appointmentRepository.CommitAsync(ct);
+        if (savedRows <= 0)
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not commit the appointment to the database.";
+            await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId, appointment.AppointmentStatus, ct);
+            return View(appointment);
+        }
 
-            var existing = _appointment.GetOne(a => a.Id == id, tracked: false, ignoreFilters: true);
-            if (existing is null)
-            {
-                return NotFound();
-            }
-            if (string.IsNullOrEmpty(appointment.CreatedByUserId))
-            {
-                appointment.CreatedByUserId = existing.CreatedByUserId;
-            }
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Appointment created successfully";
+        return RedirectToAction(nameof(Index));
+    }
 
-            await ValidateAppointmentAsync(appointment, ignoreAppointmentId: appointment.Id);
+    [HttpGet]
+    public async Task<IActionResult> Update(int id, CancellationToken ct = default)
+    {
+        var appointment = _appointmentRepository.GetOne(
+            a => a.Id == id,
+            includes: [a => a.MedicalRecord!],
+            tracked: false,
+            ignoreFilters: true);
 
-            if (!ModelState.IsValid)
-            {
-                await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId);
-                return View(appointment);
-            }
+        if (appointment is null)
+            return NotFound();
 
-            _appointment.Update(appointment);
-            await _appointment.CommitAsync();
+        await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId, appointment.AppointmentStatus, ct);
+        return View(appointment);
+    }
 
-            TempData["Success"] = "Appointment updated successfully.";
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Update(int id, Appointment appointment, CancellationToken ct = default)
+    {
+        if (id != appointment.Id)
+            return BadRequest();
+
+        ModelState.Remove(nameof(Appointment.Patient));
+        ModelState.Remove(nameof(Appointment.Doctor));
+        ModelState.Remove(nameof(Appointment.CreatedByUser));
+        ModelState.Remove(nameof(Appointment.CreatedByUserId));
+        ModelState.Remove(nameof(Appointment.MedicalRecord));
+
+        var existing = _appointmentRepository.GetOne(a => a.Id == id, tracked: true, ignoreFilters: true);
+        if (existing is null)
+            return NotFound();
+
+        appointment.CreatedByUserId = existing.CreatedByUserId;
+
+        await ValidateAppointmentAsync(appointment, ignoreAppointmentId: appointment.Id, ct: ct);
+
+        if (!ModelState.IsValid)
+        {
+            await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId, appointment.AppointmentStatus, ct);
+            return View(appointment);
+        }
+
+        existing.PatientId = appointment.PatientId;
+        existing.DoctorId = appointment.DoctorId;
+        existing.AppointmentDate = appointment.AppointmentDate;
+        existing.AppointmentStatus = appointment.AppointmentStatus;
+        existing.IsPaid = appointment.IsPaid;
+
+        var updated = _appointmentRepository.Update(existing);
+        if (!updated)
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not update the appointment.";
+            await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId, appointment.AppointmentStatus, ct);
+            return View(appointment);
+        }
+
+        var savedRows = await _appointmentRepository.CommitAsync(ct);
+        if (savedRows <= 0)
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not save appointment changes.";
+            await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId, appointment.AppointmentStatus, ct);
+            return View(appointment);
+        }
+
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Appointment updated successfully";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct = default)
+    {
+        var appointment = _appointmentRepository.GetOne(
+            a => a.Id == id,
+            includes: [a => a.MedicalRecord!],
+            tracked: true,
+            ignoreFilters: true);
+
+        if (appointment is null)
+            return NotFound();
+
+        if (appointment.MedicalRecord is not null)
+        {
+            appointment.AppointmentStatus = "Cancelled";
+            _appointmentRepository.Update(appointment);
+            await _appointmentRepository.CommitAsync(ct);
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Appointment has a medical record, so its status was set to Cancelled instead of deleting."; // [CHG] توحيد مفتاح الخطأ/التحذير مع NotificationConstants
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: Admin/Appointments/Delete/5
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
+        var deleted = _appointmentRepository.Delete(appointment);
+        if (!deleted)
         {
-            var appointment = _appointment.GetOne(
-                a => a.Id == id,
-                includes: [a => a.MedicalRecord!],
-                tracked: true,
-                ignoreFilters: true);
-
-            if (appointment is null)
-            {
-                return NotFound();
-            }
-
-            // Protecting medical records: If an appointment has a MedicalRecord, we should deactivate it instead of permanently deleting it.
-            if (appointment.MedicalRecord is not null)
-            {
-                appointment.AppointmentStatus = "Cancelled";
-                _appointment.Update(appointment);
-                await _appointment.CommitAsync();
-                TempData["Warning"] = "Appointment has a medical record, so its status was set to Cancelled instead of deleting.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            _appointment.Delete(appointment);
-            await _appointment.CommitAsync();
-
-            TempData["Success"] = "Appointment deleted successfully.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not delete the appointment.";
             return RedirectToAction(nameof(Index));
         }
 
-        // Helper Methods
-
-        //ValidateAppointmentAsync is used to ensure that the appointment being created or updated meets certain criteria.
-        //It checks if the appointment date is in the past,
-        //verifies that the selected patient and doctor exist,
-        //and checks for scheduling conflicts with other appointments for the same doctor.
-        //If any validation fails, it adds appropriate error messages to the ModelState.
-        private async Task ValidateAppointmentAsync(Appointment appointment, int? ignoreAppointmentId = null)
+        var savedRows = await _appointmentRepository.CommitAsync(ct);
+        if (savedRows <= 0)
         {
-            if (appointment.AppointmentDate < DateTime.Now.AddMinutes(-5) && appointment.AppointmentStatus == "Scheduled")
-            {
-                ModelState.AddModelError(nameof(Appointment.AppointmentDate), "Appointment date cannot be in the past.");
-            }
-
-            var patientExists = await _patient.Get(p => p.Id == appointment.PatientId, tracked: false).AnyAsync();
-            if (!patientExists)
-            {
-                ModelState.AddModelError(nameof(Appointment.PatientId), "Selected patient does not exist.");
-            }
-
-            var doctorExists = await _doctor.Get(d => d.Id == appointment.DoctorId, tracked: false).AnyAsync();
-            if (!doctorExists)
-            {
-                ModelState.AddModelError(nameof(Appointment.DoctorId), "Selected active doctor does not exist.");
-            }
-
-            if (appointment.AppointmentStatus != "Cancelled")
-            {
-                var hasConflict = await _appointment.Get(
-                    a => a.DoctorId == appointment.DoctorId
-                         && a.AppointmentDate == appointment.AppointmentDate
-                         && a.AppointmentStatus != "Cancelled"
-                         && (!ignoreAppointmentId.HasValue || a.Id != ignoreAppointmentId.Value),
-                    tracked: false,
-                    ignoreFilters: true).AnyAsync();
-
-                if (hasConflict)
-                {
-                    ModelState.AddModelError(nameof(Appointment.AppointmentDate), "This doctor already has an appointment at this exact time.");
-                }
-            }
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Unable to delete the appointment.";
+            return RedirectToAction(nameof(Index));
         }
 
-        // Load Select Lists for Patients and Doctors
-        // This method retrieves the list of patients and doctors from the database,
-        //We didn't  want to load the entire patient and doctor entities into the view,
-        //so we project them into anonymous types containing only the necessary fields for display in the dropdowns.
-        private async Task LoadSelectListsAsync(int? selectedPatientId = null, int? selectedDoctorId = null)
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Appointment deleted successfully";
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task ValidateAppointmentAsync(Appointment appointment, int? ignoreAppointmentId = null, CancellationToken ct = default)
+    {
+        if (appointment.AppointmentDate < DateTime.Now.AddMinutes(-5) && appointment.AppointmentStatus == "Scheduled")
         {
-            var patients = await _patient.Get(tracked: false)
-                .OrderBy(p => p.FName)
-                .ThenBy(p => p.LName)
-                .Select(p => new
-                {
-                    p.Id,
-                    FullName = p.FName + " " + p.LName + " (" + p.Phone + ")"
-                })
-                .ToListAsync();
-
-            var doctors = await _doctor.Get(includes: [d => d.User, d => d.Specialty], tracked: false)
-                .Select(d => new
-                {
-                    d.Id,
-                    DisplayName = d.User.FirstName + " " + d.User.LastName + " - " + d.Specialty.Name
-                })
-                .ToListAsync();
-
-            ViewBag.Patients = new SelectList(patients, "Id", "FullName", selectedPatientId);
-            ViewBag.Doctors = new SelectList(doctors, "Id", "DisplayName", selectedDoctorId);
-            ViewBag.Statuses = new SelectList(new[] { "Scheduled", "Completed", "Cancelled" },
-                selectedValue: null);
+            ModelState.AddModelError(nameof(Appointment.AppointmentDate), "Appointment date cannot be in the past.");
         }
 
+        var patientExists = await _patientRepository.Get(p => p.Id == appointment.PatientId, tracked: false).AnyAsync(ct);
+        if (!patientExists)
+        {
+            ModelState.AddModelError(nameof(Appointment.PatientId), "Selected patient does not exist.");
+        }
+
+        var doctorExists = await _doctorRepository.Get(d => d.Id == appointment.DoctorId, tracked: false).AnyAsync(ct);
+        if (!doctorExists)
+        {
+            ModelState.AddModelError(nameof(Appointment.DoctorId), "Selected active doctor does not exist.");
+        }
+
+        if (appointment.AppointmentStatus != "Cancelled")
+        {
+            var hasConflict = await _appointmentRepository.Get(
+                a => a.DoctorId == appointment.DoctorId
+                     && a.AppointmentDate == appointment.AppointmentDate
+                     && a.AppointmentStatus != "Cancelled"
+                     && (!ignoreAppointmentId.HasValue || a.Id != ignoreAppointmentId.Value),
+                tracked: false,
+                ignoreFilters: true).AnyAsync(ct);
+
+            if (hasConflict)
+            {
+                ModelState.AddModelError(nameof(Appointment.AppointmentDate), "This doctor already has an appointment at this exact time.");
+            }
+        }
+    }
+
+    private async Task LoadSelectListsAsync(
+        int? selectedPatientId = null,
+        int? selectedDoctorId = null,
+        string? selectedStatus = null,
+        CancellationToken ct = default)
+    {
+        var patients = await _patientRepository.Get(tracked: false)
+            .OrderBy(p => p.FName)
+            .ThenBy(p => p.LName)
+            .Select(p => new
+            {
+                p.Id,
+                FullName = p.FName + " " + p.LName + " (" + p.Phone + ")"
+            })
+            .ToListAsync(ct);
+
+        var doctors = await _doctorRepository.Get(includes: [d => d.User, d => d.Specialty], tracked: false)
+            .Select(d => new
+            {
+                d.Id,
+                DisplayName = d.User.FirstName + " " + d.User.LastName + " - " + d.Specialty.Name
+            })
+            .ToListAsync(ct);
+
+        ViewBag.Patients = new SelectList(patients, "Id", "FullName", selectedPatientId);
+        ViewBag.Doctors = new SelectList(doctors, "Id", "DisplayName", selectedDoctorId);
+        ViewBag.Statuses = new SelectList(new[] { "Scheduled", "Completed", "Cancelled" }, selectedStatus);
     }
 }
