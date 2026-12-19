@@ -23,7 +23,8 @@
                         <input type="date"
                                name="date"
                                class="form-control"
-                               value="@(((DateTime)ViewBag.SelectedDate).ToString("yyyy-MM-dd"))" />
+                               @* value="@(((DateTime)ViewBag.SelectedDate).ToString("yyyy-MM-dd"))" /> *@
+                               value="@((ViewBag.SelectedDate as DateTime? ?? DateTime.Today).ToString("yyyy-MM-dd"))" />
                     </div>
 
                     <div class="col-md-2">
@@ -55,8 +56,8 @@
                                 <td>@appointment.AppointmentDate.ToString("hh:mm tt")</td>
 
                                 <td>
-                                    @appointment.Patient.FName
-                                    @appointment.Patient.LName
+                                    @appointment.Patient?.FName
+                                    @appointment.Patient?.LName
                                 </td>
 
                                 <td>
@@ -75,11 +76,11 @@
                                 </td>
 
                                 <td>
-                                    @appointment.CreatedByUser.FirstName
-                                    @appointment.CreatedByUser.LastName
+                                    @appointment.CreatedByUser?.FirstName
+                                    @appointment.CreatedByUser?.LastName
                                 </td>
 
-                                <td>update by</td>
+                                <td>-</td>
 
                                 <td>
                                     <a class="btn btn-sm btn-info"

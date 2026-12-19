@@ -20,10 +20,17 @@
     <!-- Top Navbar -->
     <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
 
-        <a class="navbar-brand ps-3"
+        @* <a class="navbar-brand ps-3"
            asp-area="Doctor"
            asp-controller="Home"
            asp-action="Index">
+            Clinic Management
+        </a> *@
+
+        <a class="navbar-brand ps-3"
+           asp-area="@AreaConstants.DOCTOR_CONSTANT"
+           asp-controller="Appointments"
+           asp-action="Dashboard">
             Clinic Management
         </a>
 
@@ -64,7 +71,7 @@
                     </li>
 
                     <li>
-                        <form asp-area="Identity"
+                        @* <form asp-area="Identity"
                               asp-controller="Account"
                               asp-action="Logout"
                               method="post"
@@ -73,7 +80,20 @@
                             <button type="submit" class="dropdown-item">
                                 Logout
                             </button>
+                        </form> *@
+
+
+                        <form asp-area="Identity"
+                              asp-controller="Account"
+                              asp-action="Logout"
+                              method="post"
+                              class="m-0">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="dropdown-item">
+                                Logout
+                            </button>
                         </form>
+
                     </li>
 
                 </ul>
@@ -101,7 +121,8 @@
 
                         <!-- Dashboard -->
                         <a class="nav-link"
-                           asp-area="Doctor"
+                           @* asp-area="Doctor" *@
+                           asp-area="@AreaConstants.DOCTOR_CONSTANT"
                            asp-controller="Appointments"
                            asp-action="Dashboard">
 
@@ -114,7 +135,8 @@
 
                         <!-- Appointments -->
                         <a class="nav-link"
-                           asp-area="Doctor"
+                           @* asp-area="Doctor" *@
+                           asp-area="@AreaConstants.DOCTOR_CONSTANT"
                            asp-controller="Appointments"
                            asp-action="Index">
 
