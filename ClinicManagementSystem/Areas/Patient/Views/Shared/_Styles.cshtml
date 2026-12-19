@@ -1,0 +1,37 @@
+<style>
+    * { box-sizing:border-box }
+    body { margin:0; background:#f4f8fa; color:#17334b; font:1rem/1.55 system-ui,sans-serif }
+    header,article,fieldset { background:white; border:1px solid #dae5eb }
+    main,nav { width:min(1080px,92%); margin:auto }
+    nav,.row { display:flex; flex-wrap:wrap; gap:1.25rem; align-items:center }
+    nav { padding:1rem 0 }
+    main { padding:clamp(1rem,5vw,4rem) 0 }
+    a,.link { color:#07695f; font-weight:600; text-decoration:none }
+    a:hover,.link:hover { text-decoration:underline }
+    .brand { margin-right:auto; font-size:1.25rem; color:#17334b }
+    .brand b { background:#08776b; color:white; padding:0 .4rem; border-radius:.45rem }
+    .eyebrow { text-transform:uppercase; letter-spacing:.15em; font-size:.76rem; color:#07695f; font-weight:700 }
+    h1,h2,h3,p { margin:0 0 .9rem; overflow-wrap:anywhere }
+    h1 { font-size:clamp(1.9rem,5vw,2.7rem); letter-spacing:-.045em }
+    h2 { font-size:1.25rem }
+    section { margin-top:2rem }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:1rem }
+    article,fieldset,.notice { padding:1.45rem; border-radius:1rem; margin:0 0 1rem; min-width:0 }
+    .hero { background:#143750; color:white; padding:2rem }
+    .hero a { color:#9af1dc }
+    .notice,.badge { background:#d9f3ed; color:#09584e }
+    .badge { padding:.25rem .7rem; border-radius:2rem; font-size:.85rem; font-weight:600 }
+    .Cancelled { background:#fce5e4; color:#912832 }
+    .Completed { background:#e6eeff; color:#23487b }
+    .price { font-size:1.4rem; font-weight:650 }
+    input,select,button,.button { font:inherit; padding:.65rem .95rem; border:1px solid #adbfca; border-radius:.55rem }
+    input,select { display:block; width:100%; margin-top:.35rem; color:inherit; background:white }
+    label { display:block; flex:1; min-width:min(100%,180px); font-weight:500 }
+    .filters { align-items:end; margin-bottom:1.5rem }
+    button,.button { display:inline-block; background:#07695f; color:white; border:0; cursor:pointer; font-weight:600 }
+    .link { background:transparent; padding:0 }
+    .danger,.validation-summary-errors { color:#a72636 }
+    .prose { white-space:pre-wrap }
+    summary { cursor:pointer }
+    @@media(max-width:650px) { nav { gap:.8rem; font-size:.9rem } .brand { width:100% } .filters label { flex-basis:100% } }
+</style>

@@ -1,0 +1,26 @@
+@model DirectoryVM
+@{ ViewData["Title"] = "Find a doctor"; }
+<form method="get" class="row filters" asp-action="Index">
+    <label>Doctor or specialty<input type="search" name="search" value="@Model.Search" /></label>
+    <label>Specialty
+        <select name="specialtyId">
+            <option value="">All specialties</option>
+            @foreach (var item in Model.Specialties)
+            {
+                <option value="@item.Id" selected="@(Model.SpecialtyId == item.Id)">@item.Name</option>
+            }
+        </select>
+    </label>
+    <button>Search</button>
+    <a asp-action="Index">Reset</a>
+</form>
+@if (Model.Doctors.Count == 0) { <p>No matching doctors. Try another specialty.</p> }
+<div class="grid">
+@foreach (var doctor in Model.Doctors)
+{
+    <article>
+        <partial name="_Doctor" model="doctor" />
+        <a class="button" asp-controller="Appointments" asp-action="Create" asp-route-id="@doctor.Id">Book appointment</a>
+    </article>
+}
+</div>

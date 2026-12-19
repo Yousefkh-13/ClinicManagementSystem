@@ -1,0 +1,14 @@
+@model List<SpecialtyVM>
+@{ ViewData["Title"] = "Specialties"; }
+@if (Model.Count == 0) { <p>No specialties are available right now.</p> }
+<div class="grid">
+@foreach (var item in Model)
+{
+    <article>
+        <h2>@item.Name</h2>
+        <p>Consultation fee</p>
+        <p class="price">EGP @item.Price.ToString("N2")</p>
+        <a asp-controller="Doctors" asp-action="Index" asp-route-specialtyId="@item.Id">View doctors →</a>
+    </article>
+}
+</div>

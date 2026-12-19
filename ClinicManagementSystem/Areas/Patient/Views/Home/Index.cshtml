@@ -1,0 +1,21 @@
+@model DashboardVM
+@{ ViewData["Title"] = "Welcome, " + User.Identity?.Name; }
+<article class="hero">
+    <h2>Next appointment</h2>
+    @if (Model.Next is { } next)
+    {
+        <p class="price">@next.Date.ToString("ddd, dd MMM yyyy · h:mm tt")</p>
+        <p>Dr. @next.DoctorName · @next.Specialty</p>
+        <a asp-controller="Appointments" asp-action="Index">Manage appointments →</a>
+    }
+    else
+    {
+        <p>You have no upcoming appointments.</p>
+        <a asp-controller="Doctors" asp-action="Index">Find a doctor →</a>
+    }
+</article>
+<div class="grid">
+    <article><h2>@Model.Upcoming scheduled</h2><a asp-controller="Doctors" asp-action="Index">Book an appointment</a></article>
+    <article><h2>@Model.Past past appointments</h2><a asp-controller="Appointments" asp-action="Index" asp-fragment="past">View history and records</a></article>
+    <article><h2>Specialties</h2><a asp-controller="Specialties" asp-action="Index">Compare consultation fees</a></article>
+</div>

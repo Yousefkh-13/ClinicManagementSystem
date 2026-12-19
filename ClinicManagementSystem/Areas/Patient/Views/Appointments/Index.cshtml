@@ -1,0 +1,11 @@
+@model HistoryVM
+@{ ViewData["Title"] = "My appointments"; }
+<a class="button" asp-controller="Doctors" asp-action="Index">Book an appointment</a>
+<section>
+    <h2>Upcoming dates</h2>
+    <partial name="_Visits" model="Model.Upcoming" />
+</section>
+<section id="past">
+    <h2>Past appointments</h2>
+    <partial name="_Visits" model="Model.Past" />
+</section>

@@ -1,0 +1,5 @@
+@model DoctorVM
+<p class="eyebrow">@Model.Specialty</p>
+<h2>Dr. @Model.Name</h2>
+<p class="prose">@(string.IsNullOrWhiteSpace(Model.Hours) ? "Contact reception for working hours" : Model.Hours)</p>
+<p><strong>EGP @Model.Price.ToString("N2")</strong> per consultation</p>

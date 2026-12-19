@@ -1,0 +1,29 @@
+@model BookingVM
+@{ ViewData["Title"] = "Book an appointment"; }
+<article><partial name="_Doctor" model="Model.Doctor!" /></article>
+<form method="post" asp-action="Create" asp-route-id="@Model.Doctor!.Id">
+    <div asp-validation-summary="All" role="alert"></div>
+    @if (Model.Details != null)
+    {
+        <fieldset>
+            <legend>First visit · Your patient file</legend>
+            <p>Already registered at reception? Contact the clinic to link your file before booking.</p>
+            <div class="grid">
+                <label>First name<input asp-for="Details.FirstName" autocomplete="given-name" required /></label>
+                <label>Last name<input asp-for="Details.LastName" autocomplete="family-name" required /></label>
+                <label>Phone<input asp-for="Details.Phone" autocomplete="tel" required /></label>
+                <label>Age<input asp-for="Details.Age" min="0" max="120" required /></label>
+                <label>Gender<select asp-for="Details.Gender" required>
+                    <option value="">Select gender</option><option>Male</option><option>Female</option>
+                </select></label>
+                <label>National ID<input asp-for="Details.NationalId" autocomplete="off" required /></label>
+            </div>
+        </fieldset>
+    }
+    <fieldset>
+        <label>Date and time (clinic local time)
+            <input asp-for="Date" type="datetime-local" min="@DateTime.Now.AddMinutes(1).ToString("yyyy-MM-ddTHH:mm")" required />
+        </label>
+    </fieldset>
+    <div class="row"><button>Confirm booking</button><a asp-controller="Doctors" asp-action="Index">Back to doctors</a></div>
+</form>

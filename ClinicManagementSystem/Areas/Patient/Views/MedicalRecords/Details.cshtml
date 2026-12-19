@@ -1,0 +1,11 @@
+@model RecordVM
+@{ ViewData["Title"] = "Medical record"; }
+<article>
+    <h2>Dr. @Model.DoctorName</h2>
+    <p>Created @Model.CreatedAt.ToString("dd MMM yyyy · h:mm tt") · Appointment #@Model.AppointmentId</p>
+    <h3>Symptoms</h3><p class="prose">@Model.Symptoms</p>
+    <h3>Diagnosis</h3><p class="prose">@Model.Diagnosis</p>
+    <h3>Prescription</h3><p class="prose">@Model.Prescription</p>
+    <h3>Doctor notes</h3><p class="prose">@(Model.DoctorNotes ?? "No notes")</p>
+</article>
+<a asp-controller="Appointments" asp-action="Index">← My appointments</a>

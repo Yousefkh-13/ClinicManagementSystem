@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Patient portal</title>
+    <partial name="_Styles" />
+</head>
+<body>
+    <header>
+        <nav aria-label="Patient portal">
+            <a class="brand" asp-controller="Home" asp-action="Index"><b>+</b> My Clinic</a>
+            <a asp-controller="Specialties" asp-action="Index">Specialties</a>
+            <a asp-controller="Doctors" asp-action="Index">Doctors</a>
+            <a asp-controller="Appointments" asp-action="Index">My appointments</a>
+            <form method="post" asp-area="@AreaConstants.IDENTITY_CONSTANT" asp-controller="Account" asp-action="Logout">
+                <button class="link">Sign out</button>
+            </form>
+        </nav>
+    </header>
+    <main>
+        @if (TempData["Notice"] is string message)
+        {
+            <p class="notice" role="status">@message</p>
+        }
+        <p class="eyebrow">Patient portal</p>
+        <h1>@ViewData["Title"]</h1>
+        @RenderBody()
+    </main>
+</body>
+</html>
