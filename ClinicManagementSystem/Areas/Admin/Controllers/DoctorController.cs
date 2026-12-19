@@ -9,16 +9,18 @@ public class DoctorController : Controller
     private readonly IRepository<Doctor> _doctorRepository;
     private readonly IRepository<Specialty> _specialtyRepository;
     private readonly UserManager<ApplicationUser> _userManager;
-    public DoctorController
-        (
-            IRepository<Doctor> doctorRepository,
-            IRepository<Specialty> specialtyRepository,
-            UserManager<ApplicationUser> userManager
-        )
+    private readonly IEmailSender _emailSender;
+
+    public DoctorController(
+        IRepository<Doctor> doctorRepository,
+        IRepository<Specialty> specialtyRepository,
+        UserManager<ApplicationUser> userManager,
+        IEmailSender emailSender)
     {
         _doctorRepository = doctorRepository;
         _specialtyRepository = specialtyRepository;
         _userManager = userManager;
+        _emailSender = emailSender;
     }
 
     [HttpGet]
@@ -36,13 +38,14 @@ public class DoctorController : Controller
     public IActionResult Create()
     {
         var specialties = _specialtyRepository.Get();
-        return View(new CreateDoctorVM()
+        return View(new CreateDoctorVM
         {
             specialties = specialties
         });
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateDoctorVM createDoctorVM, CancellationToken ct)
     {
         if (!ModelState.IsValid)
@@ -50,60 +53,6 @@ public class DoctorController : Controller
             createDoctorVM.specialties = _specialtyRepository.Get();
             return View(createDoctorVM);
         }
-        #region Without try and catch to check user deletion if doctor creation fails
-        //var user = new ApplicationUser()
-        //{
-        //    FirstName = createDoctorVM.FirstName,
-        //    LastName = createDoctorVM.LastName,
-        //    Email = createDoctorVM.Email,
-        //    UserName = createDoctorVM.Email
-        //};
-
-        //var userResult = await _userManager.CreateAsync(user, createDoctorVM.Password);
-
-
-        //if (!userResult.Succeeded)
-        //{
-        //    foreach (var item in userResult.Errors)
-        //        ModelState.AddModelError(string.Empty, item.Description);
-
-        //    createDoctorVM.specialties = _specialtyRepository.Get();
-        //    return View(createDoctorVM);
-        //}
-
-        //await _userManager.AddToRoleAsync(user, RoleConstants.DOCTOR_ROLE);
-
-        //var doctor = new Doctor()
-        //{
-        //    UserId = user.Id,
-        //    WorkingHours = createDoctorVM.WorkingHours,
-        //    SpecialtyId = createDoctorVM.SpecialtyId
-        //};
-
-        //var doctorResult = await _doctorRepository.CreateAsync(doctor, ct);
-
-        //if (!doctorResult)
-        //{
-        //    var deleteResult = await _userManager.DeleteAsync(user);
-
-        //    if (!deleteResult.Succeeded)
-        //    {
-        //        ModelState.AddModelError(string.Empty,
-        //            "Doctor creation failed, and User deletion failed.");
-        //    }
-        //    else
-        //    {
-        //        ModelState.AddModelError(string.Empty, "Doctor creation failed.");
-        //    }
-
-        //    createDoctorVM.specialties = _specialtyRepository.Get();
-        //    return View(createDoctorVM);
-        //}
-
-        //TempData["success"] = "Doctor Created Successfully";
-        //await _doctorRepository.CommitAsync(ct);
-        //return RedirectToAction(nameof(Index));
-        #endregion
 
         var user = new ApplicationUser
         {
@@ -132,6 +81,7 @@ public class DoctorController : Controller
             createDoctorVM.specialties = _specialtyRepository.Get();
             return View(createDoctorVM);
         }
+
         try
         {
             var doctor = new Doctor
@@ -152,8 +102,6 @@ public class DoctorController : Controller
             }
 
             await _doctorRepository.CommitAsync(ct);
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Doctor Created Successfully";
-            return RedirectToAction(nameof(Index));
         }
         catch
         {
@@ -163,6 +111,49 @@ public class DoctorController : Controller
             createDoctorVM.specialties = _specialtyRepository.Get();
             return View(createDoctorVM);
         }
+
+        try
+        {
+            await SendDoctorActivationEmailAsync(user);
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Doctor Created Successfully. Activation email sent.";
+        }
+        catch
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] =
+                "Doctor created, but sending the activation email failed. You can resend it from the list.";
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResendActivationEmail(int id)
+    {
+        var doctor = _doctorRepository.Get()
+            .Include(d => d.User)
+            .FirstOrDefault(d => d.Id == id && !d.IsDeleted);
+
+        if (doctor?.User is null || string.IsNullOrWhiteSpace(doctor.User.Email))
+            return NotFound();
+
+        if (doctor.User.EmailConfirmed)
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "This doctor account is already activated.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        try
+        {
+            await SendDoctorActivationEmailAsync(doctor.User);
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Activation email resent successfully.";
+        }
+        catch
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Failed to resend activation email. Please try again later.";
+        }
+
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
@@ -175,10 +166,9 @@ public class DoctorController : Controller
         if (doctor == null)
             return NotFound();
 
-        var updateDoctorVM = new UpdateDoctorVM()
+        var updateDoctorVM = new UpdateDoctorVM
         {
             Id = doctor.Id,
-
             FirstName = doctor.User.FirstName,
             LastName = doctor.User.LastName,
             Email = doctor.User.Email!,
@@ -191,6 +181,7 @@ public class DoctorController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(UpdateDoctorVM updateDoctorVM)
     {
         if (!ModelState.IsValid)
@@ -206,7 +197,6 @@ public class DoctorController : Controller
         if (doctor == null)
             return NotFound();
 
-        // Update User Data
         doctor.User.FirstName = updateDoctorVM.FirstName;
         doctor.User.LastName = updateDoctorVM.LastName;
         doctor.User.Email = updateDoctorVM.Email;
@@ -221,9 +211,9 @@ public class DoctorController : Controller
             updateDoctorVM.specialties = _specialtyRepository.Get();
             return View(updateDoctorVM);
         }
+
         try
         {
-            // Update Doctor Data
             doctor.WorkingHours = updateDoctorVM.WorkingHours;
             doctor.SpecialtyId = updateDoctorVM.SpecialtyId;
 
@@ -241,6 +231,7 @@ public class DoctorController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
         var doctor = _doctorRepository.Get()
@@ -259,6 +250,32 @@ public class DoctorController : Controller
         {
             TempData[NotificationConstants.ERROR_NOTIFICATION] = "An unexpected error occurred while deleting the doctor.";
         }
+
         return RedirectToAction(nameof(Index));
     }
+
+    private async Task SendDoctorActivationEmailAsync(ApplicationUser user)
+    {
+        var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+        var link = Url.Action(
+            nameof(AccountController.Confirm),
+            ControllerConstants.ACCOUNT_CONTROLLER,
+            new
+            {
+                area = AreaConstants.IDENTITY_CONSTANT,
+                id = user.Id,
+                token
+            },
+            Request.Scheme
+        );
+
+        var body = $@"
+            <h2>Welcome Doctor</h2>
+            <p>Your account has been created.</p>
+            <p>Please click the link below to activate your account and set your password.</p>
+            <a href='{link}'>Activate Account</a>";
+
+        await _emailSender.SendEmailAsync(user.Email!, "Activate Your Doctor Account", body);
+    }
+
 }

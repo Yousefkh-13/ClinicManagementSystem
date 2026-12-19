@@ -1,0 +1,78 @@
+﻿@model IEnumerable<Appointment>
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Dashboard</h1>
+
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">Dashboard</li>
+    </ol>
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-calendar me-1"></i>
+            Select Date
+        </div>
+
+        <div class="card-body">
+            <form asp-action="Dashboard" method="get">
+                <div class="row align-items-end">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Appointment Date</label>
+
+                        <input type="date"
+                               name="date"
+                               class="form-control"
+                               @* value="@(((DateTime)ViewBag.SelectedDate).ToString("yyyy-MM-dd"))" /> *@
+                               value="@((ViewBag.SelectedDate as DateTime? ?? DateTime.Today).ToString("yyyy-MM-dd"))" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary">
+                            Show
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="row">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white mb-4">
+                <div class="card-body">
+                    <h5>Today's Appointments</h5>
+                    <h2>@Model.Count()</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white mb-4">
+                <div class="card-body">
+                    <h5>Completed</h5>
+                    <h2>@Model.Count(e => e.AppointmentStatus == "Completed")</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-dark mb-4">
+                <div class="card-body">
+                    <h5>Upcoming</h5>
+                    <h2>@Model.Count(e => e.AppointmentStatus == "Scheduled")</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-danger text-white mb-4">
+                <div class="card-body">
+                    <h5>Cancelled</h5>
+                    <h2>@Model.Count(e => e.AppointmentStatus == "Cancelled")</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
