@@ -2,7 +2,10 @@ using ClinicManagementSystem.Data;
 using ClinicManagementSystem.Data.DbInitializer;
 using ClinicManagementSystem.Helpers;
 using ClinicManagementSystem.Repositories;
+using ClinicManagementSystem.Resources;
 using ClinicManagementSystem.Servies;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc.Razor;
 
 namespace ClinicManagementSystem
 {
@@ -55,6 +58,16 @@ namespace ClinicManagementSystem
                 option.AccessDeniedPath = "/identity/account/AccessDenied";
             });
 
+            builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+
+            builder.Services.AddControllersWithViews()
+                .AddViewLocalization(LanguageViewLocationExpanderFormat.Suffix)
+                .AddDataAnnotationsLocalization(options =>
+                {
+                    options.DataAnnotationLocalizerProvider = (type, factory) =>
+                        factory.Create(typeof(Validation));
+                });
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -67,6 +80,16 @@ namespace ClinicManagementSystem
 
             app.UseHttpsRedirection();
             app.UseRouting();
+
+            var supportedCultures = new[] { "en", "ar" };
+            var localizationOptions = new RequestLocalizationOptions()
+                .SetDefaultCulture("en")
+                .AddSupportedCultures(supportedCultures)
+                .AddSupportedUICultures(supportedCultures);
+
+            localizationOptions.RequestCultureProviders.Insert(0, new CookieRequestCultureProvider());
+
+            app.UseRequestLocalization(localizationOptions);
 
             app.UseAuthentication();
             app.UseAuthorization();
