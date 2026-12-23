@@ -101,6 +101,20 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
                 return View(model);
             }
 
+            if (patientId.HasValue)
+            {
+                var bookingDay = start.Date;
+                var hasVisit = await appointments.Get(a => a.PatientId == patientId && a.DoctorId == id &&
+                        a.AppointmentDate.Date == bookingDay && a.AppointmentStatus != AppointmentConstants.Cancelled,
+                        tracked: false).AnyAsync(ct);
+                if (hasVisit)
+                {
+                    ModelState.AddModelError(nameof(model.Date),
+                        "You already have an appointment with this doctor on that day. Choose another day or cancel your existing booking first.");
+                    return View(model);
+                }
+            }
+
             if (patientId == null)
             {
                 var details = model.Details!;
