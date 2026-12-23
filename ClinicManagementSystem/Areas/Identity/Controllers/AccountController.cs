@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using ClinicManagementSystem.Helpers;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Cryptography;
 
 namespace ClinicManagementSystem.Areas.Identity.Controllers
 {
@@ -9,17 +11,20 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IRepository<ApplicationUserOTP> _applicationUserOTPRepository;
         private readonly IEmailSender _emailSender;
+        private readonly PasswordResetCookieHelper _passwordResetCookieHelper;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             IRepository<ApplicationUserOTP> applicationUserOTPRepository,
-            IEmailSender emailSender)
+            IEmailSender emailSender,
+            PasswordResetCookieHelper passwordResetCookieHelper)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _applicationUserOTPRepository = applicationUserOTPRepository;
             _emailSender = emailSender;
+            _passwordResetCookieHelper = passwordResetCookieHelper;
         }
 
         private async Task<IActionResult?> RedirectIfAuthenticatedAsync()
@@ -103,7 +108,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         {
             var redirect = await RedirectIfAuthenticatedAsync();
             if (redirect is not null) return redirect;
-            
+
             return View();
         }
 
@@ -239,7 +244,8 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
                 return View(forgetPasswordVM);
             }
 
-            string otp = new Random().Next(1000, 9999).ToString();
+            //string otp = new Random().Next(1000, 9999).ToString();
+            string otp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
 
             await _applicationUserOTPRepository.CreateAsync(new()
             {
@@ -252,7 +258,10 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             await _emailSender.SendEmailAsync(user.Email!, "Reset your account", body);
 
             TempData["RedirectToValidateOTP"] = Guid.NewGuid();
-            Response.Cookies.Append("userId", user.Id);
+            //Response.Cookies.Append("userId", user.Id);
+
+            _passwordResetCookieHelper.Delete(CookieConstants.RESET_COOKIE);
+            _passwordResetCookieHelper.Write(CookieConstants.OTP_COOKIE, user.Id);
 
             return RedirectToAction(nameof(ValidateOTP));
         }
@@ -275,11 +284,21 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             if (!ModelState.IsValid)
                 return View(validateOTP);
 
-            var userId = Request.Cookies["userId"];
-            if (userId is null) return NotFound();
+            //var userId = Request.Cookies["userId"];
+            //if (userId is null) return NotFound();
+
+            var userId = _passwordResetCookieHelper.Read(CookieConstants.OTP_COOKIE);
+            if (userId is null) return RedirectToAction(nameof(ForgetPassword));
 
             var user = await _userManager.FindByIdAsync(userId);
             if (user is null) return NotFound();
+
+            if (await _userManager.IsLockedOutAsync(user))
+            {
+                TempData[NotificationConstants.ERROR_NOTIFICATION] = "Too many failed attempts, please try again later";
+                TempData["RedirectToValidateOTP"] = Guid.NewGuid();
+                return RedirectToAction(nameof(ValidateOTP));
+            }
 
             var otpInDB = _applicationUserOTPRepository
                 .Get(e => e.ApplicationUserId == userId && !e.IsUsed && e.ValidTo >= DateTime.UtcNow)
@@ -288,6 +307,8 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
 
             if (otpInDB is null || otpInDB.OTP is null || validateOTP.OTP != otpInDB.OTP)
             {
+                await _userManager.AccessFailedAsync(user);
+
                 TempData[NotificationConstants.ERROR_NOTIFICATION] = $"Invalid OTP";
 
                 TempData["RedirectToValidateOTP"] = Guid.NewGuid();
@@ -297,6 +318,12 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             TempData[NotificationConstants.SUCCESS_NOTIFICATION] = $"Change your password";
             otpInDB.IsUsed = true;
             await _applicationUserOTPRepository.CommitAsync();
+
+            await _userManager.ResetAccessFailedCountAsync(user);
+            var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+            _passwordResetCookieHelper.Delete(CookieConstants.OTP_COOKIE);
+            _passwordResetCookieHelper.Write(CookieConstants.RESET_COOKIE, $"{user.Id}|{resetToken}");
+
             return RedirectToAction(nameof(NewPassword));
         }
 
@@ -306,9 +333,13 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             var redirect = await RedirectIfAuthenticatedAsync();
             if (redirect is not null) return redirect;
 
-            var userId = Request.Cookies["userId"];
-            if (string.IsNullOrEmpty(userId))
+            //var userId = Request.Cookies["userId"];
+            //if (string.IsNullOrEmpty(userId))
+            //    return RedirectToAction(nameof(ForgetPassword));
+
+            if (_passwordResetCookieHelper.Read(CookieConstants.RESET_COOKIE) is null)
                 return RedirectToAction(nameof(ForgetPassword));
+
             return View();
         }
 
@@ -319,14 +350,24 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             if (!ModelState.IsValid)
                 return View(newPasswordVM);
 
-            var userId = Request.Cookies["userId"];
-            if (userId is null) return NotFound();
+            //var userId = Request.Cookies["userId"];
+            //if (userId is null) return NotFound();
 
-            var user = await _userManager.FindByIdAsync(userId);
+            //var user = await _userManager.FindByIdAsync(userId);
+
+            var parts = _passwordResetCookieHelper.Read(CookieConstants.RESET_COOKIE)?.Split('|', 2);
+            if (parts is not { Length: 2 }) return RedirectToAction(nameof(ForgetPassword));
+
+            var user = await _userManager.FindByIdAsync(parts[0]);
+
+
             if (user is null) return NotFound();
 
-            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-            var result = await _userManager.ResetPasswordAsync(user, token, newPasswordVM.Password);
+            //DELETE var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            //var result = await _userManager.ResetPasswordAsync(user, token, newPasswordVM.Password);
+
+            var result = await _userManager.ResetPasswordAsync(user, parts[1], newPasswordVM.Password);
+
 
             if (!result.Succeeded)
             {
@@ -338,11 +379,13 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             }
 
             TempData[NotificationConstants.SUCCESS_NOTIFICATION] = $"Password successfully changed";
-            Response.Cookies.Delete("userId");
+
+            //Response.Cookies.Delete("userId");
+            _passwordResetCookieHelper.Delete(CookieConstants.RESET_COOKIE);
 
             return RedirectToAction(nameof(Login));
         }
-        
+
         [HttpGet]
         [AllowAnonymous]
         public IActionResult AccessDenied(string? returnUrl = null)

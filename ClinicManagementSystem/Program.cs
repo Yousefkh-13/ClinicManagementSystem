@@ -31,6 +31,8 @@ namespace ClinicManagementSystem
             builder.Services.AddScoped<IDbInitializer, DbInitializer>();
             builder.Services.AddScoped<ClinicAccessHelper>();
 
+            builder.Services.AddHttpContextAccessor();          
+            builder.Services.AddScoped<PasswordResetCookieHelper>();
 
             // Add Identity Services (without Roles)
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
