@@ -1,14 +1,30 @@
 using ClinicManagementSystem.Areas.PatientPortal.ViewModels;
-using ClinicManagementSystem.Data;
 
 namespace ClinicManagementSystem.Areas.PatientPortal.Controllers;
 
-public class MedicalRecordsController(ApplicationDbContext db, IRepository<MedicalRecord> records) : PortalController
+public class MedicalRecordsController(UserManager<ApplicationUser> users,
+    IRepository<Models.Patient> patients, IRepository<MedicalRecord> records)
+    : PatientAccountController(users, patients)
 {
+    [HttpGet]
+    public async Task<IActionResult> Index(CancellationToken ct)
+    {
+        var (account, patientId) = await ProfileAsync(ct);
+        if (account == null) return Forbid();
+        if (patientId == null) return View(new List<RecordSummaryVM>());
+        var items = await records.Get(r => r.Appointment.PatientId == patientId,
+                tracked: false, ignoreFilters: true)
+            .OrderByDescending(r => r.Appointment.AppointmentDate)
+            .Select(r => new RecordSummaryVM(r.AppointmentId, r.Appointment.AppointmentDate,
+                r.Appointment.Doctor.User.FirstName + " " + r.Appointment.Doctor.User.LastName,
+                r.Appointment.Doctor.Specialty.Name)).ToListAsync(ct);
+        return View(items);
+    }
+
     [HttpGet]
     public async Task<IActionResult> Details(int id, CancellationToken ct)
     {
-        var patientId = await ProfileIdAsync(db, ct);
+        var patientId = (await ProfileAsync(ct)).PatientId;
         if (patientId is not > 0) return NotFound();
 
         var record = await records.Get(r => r.AppointmentId == id && r.Appointment.PatientId == patientId,

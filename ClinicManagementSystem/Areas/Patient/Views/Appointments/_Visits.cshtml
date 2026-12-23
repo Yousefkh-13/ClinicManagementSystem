@@ -1,24 +1,37 @@
 @model List<VisitVM>
-@if (Model.Count == 0) { <p>No appointments in this section.</p> }
 @foreach (var visit in Model)
 {
-    <article>
-        <h3>@visit.Date.ToString("ddd, dd MMM yyyy · h:mm tt") <span class="badge @visit.Status">@visit.Status</span></h3>
-        <p>Dr. @visit.DoctorName · @visit.Specialty</p>
-        <p>Booked by @visit.CreatedBy</p>
-        @if (visit.HasRecord)
-        {
-            <a asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@visit.Id">View medical record →</a>
-        }
-        @if (visit.CanCancel(DateTime.Now))
-        {
-            <details>
-                <summary class="danger">Cancel appointment</summary>
-                <form method="post" asp-action="Cancel" asp-route-id="@visit.Id">
-                    <p>This will release your appointment time.</p>
-                    <button>Confirm cancellation</button>
-                </form>
-            </details>
-        }
+    <article class="card visit">
+        <div class="lineup start">
+            <time class="day" datetime="@visit.Date.ToString("yyyy-MM-ddTHH:mm")">
+                @visit.Date.ToString("MMM")<b>@visit.Date.ToString("dd")</b>@visit.Date.Year
+            </time>
+            <div>
+                <h2 class="mb-1">Dr. @visit.DoctorName</h2>
+                <div>@visit.Specialty · @visit.Date.ToString("ddd, h:mm tt")</div>
+                <small>Booked by @visit.CreatedBy</small>
+            </div>
+        </div>
+        <div class="actions">
+            <span class="badge @visit.Status">@visit.Status</span>
+            @if (visit.HasRecord)
+            {
+                <a class="btn btn-outline-primary" asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@visit.Id">View record</a>
+            }
+            @if (visit.CanCancel(DateTime.Now))
+            {
+                <button type="button" class="btn btn-outline-danger" onclick="document.getElementById('cancel-@visit.Id').showModal()">Cancel appointment</button>
+                <dialog id="cancel-@visit.Id" aria-labelledby="title-@visit.Id">
+                    <h2 id="title-@visit.Id">Cancel this appointment?</h2>
+                    <p class="mt-3">This will release your time with Dr. @visit.DoctorName on @visit.Date.ToString("dd MMM yyyy 'at' h:mm tt").</p>
+                    <div class="actions">
+                        <form method="dialog"><button class="btn btn-light" autofocus>Keep appointment</button></form>
+                        <form method="post" asp-action="Cancel" asp-route-id="@visit.Id">
+                            <button class="btn btn-danger">Confirm cancellation</button>
+                        </form>
+                    </div>
+                </dialog>
+            }
+        </div>
     </article>
 }

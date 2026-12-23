@@ -1,0 +1,20 @@
+@model List<RecordSummaryVM>
+@{ ViewData["Title"] = "Medical records"; }
+@if (Model.Count == 0)
+{
+    <div class="card">
+        <div class="symbol"><svg><use href="#file"/></svg></div>
+        <h2>No records yet</h2>
+        <p class="muted mb-0">When your doctor saves a record for a visit, it will appear here.</p>
+    </div>
+}
+@foreach (var record in Model)
+{
+    <a class="card visit tile-link" asp-action="Details" asp-route-id="@record.AppointmentId">
+        <div class="lineup start">
+            <span class="symbol"><svg><use href="#file"/></svg></span>
+            <div><h2>Dr. @record.Doctor</h2><small>@record.Specialty · @record.Date.ToString("dd MMM yyyy")</small></div>
+        </div>
+        <strong class="text-primary">View record →</strong>
+    </a>
+}

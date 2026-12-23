@@ -10,8 +10,10 @@ public record VisitVM(int Id, DateTime Date, string Status, string DoctorName, s
         Status == AppointmentConstants.Scheduled && Date > now && !HasRecord;
 }
 
-public record DashboardVM(VisitVM? Next, int Upcoming, int Past);
-public record HistoryVM(List<VisitVM> Upcoming, List<VisitVM> Past);
+public record DashboardVM(VisitVM? Next, int Upcoming, int Completed, int Cancelled);
+public record HistoryVM(List<VisitVM> Items, string Tab, int Page, int Pages,
+    int Upcoming, int Past, int Cancelled);
+public record RecordSummaryVM(int AppointmentId, DateTime Date, string Doctor, string Specialty);
 public record RecordVM(int AppointmentId, DateTime CreatedAt, string DoctorName,
     string Symptoms, string Diagnosis, string Prescription, string? DoctorNotes);
 
@@ -34,7 +36,8 @@ public class PatientDetailsVM
     [Required, MaxLength(50), Display(Name = "Last name")]
     public string LastName { get; set; } = "";
 
-    [Required, Phone, MaxLength(20)]
+    [Required, MaxLength(20), RegularExpression(@"^(?:0|\+20)1[0125][0-9]{8}$",
+        ErrorMessage = "Enter an Egyptian mobile number, e.g. 01012345678 or +201012345678.")]
     public string Phone { get; set; } = "";
 
     [Required, Range(0, 120)]
@@ -43,6 +46,7 @@ public class PatientDetailsVM
     [Required, RegularExpression("^(Male|Female)$")]
     public string Gender { get; set; } = "";
 
-    [Required, MaxLength(20), Display(Name = "National ID")]
+    [Required, Display(Name = "National ID"), RegularExpression(@"^[0-9]{14}$",
+        ErrorMessage = "Enter the 14 digits of your national ID.")]
     public string NationalId { get; set; } = "";
 }

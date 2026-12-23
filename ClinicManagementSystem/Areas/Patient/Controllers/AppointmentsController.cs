@@ -6,19 +6,42 @@ using Microsoft.Data.SqlClient;
 namespace ClinicManagementSystem.Areas.PatientPortal.Controllers;
 
 public class AppointmentsController(ApplicationDbContext db, IRepository<Appointment> appointments,
-    IRepository<Doctor> doctors, ILogger<AppointmentsController> logger) : PortalController
+    IRepository<Doctor> doctors, UserManager<ApplicationUser> users, IRepository<Models.Patient> patients,
+    ILogger<AppointmentsController> logger) : PatientAccountController(users, patients)
 {
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(CancellationToken ct, string tab = "upcoming", int page = 1)
     {
-        var patientId = await ProfileIdAsync(db, ct);
-        if (patientId is not > 0) return View(new HistoryVM([], []));
+        const int pageSize = 6;
+        if (tab is not ("past" or "cancelled")) tab = "upcoming";
+        var (account, patientId) = await ProfileAsync(ct);
+        if (account == null) return Forbid();
+        if (patientId == null) return View(new HistoryVM([], tab, 1, 1, 0, 0, 0));
 
-        var mine = appointments.Get(a => a.PatientId == patientId, tracked: false, ignoreFilters: true);
-        var visits = await Visits(mine.OrderBy(a => a.AppointmentDate)).ToListAsync(ct);
         var now = DateTime.Now;
-        return View(new HistoryVM(visits.Where(v => v.Date > now).ToList(),
-            visits.Where(v => v.Date <= now).Reverse().ToList()));
+        var mine = appointments.Get(a => a.PatientId == patientId, tracked: false, ignoreFilters: true);
+        var upcoming = mine.Where(a => a.AppointmentStatus == AppointmentConstants.Scheduled &&
+            a.AppointmentDate > now);
+        var cancelled = mine.Where(a => a.AppointmentStatus == AppointmentConstants.Cancelled);
+        var past = mine.Where(a => a.AppointmentStatus != AppointmentConstants.Cancelled &&
+            (a.AppointmentDate <= now || a.AppointmentStatus != AppointmentConstants.Scheduled));
+
+        var upcomingCount = await upcoming.CountAsync(ct);
+        var pastCount = await past.CountAsync(ct);
+        var cancelledCount = await cancelled.CountAsync(ct);
+        var (query, total) = tab switch
+        {
+            "cancelled" => (cancelled, cancelledCount),
+            "past" => (past, pastCount),
+            _ => (upcoming, upcomingCount)
+        };
+        int pages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+        page = Math.Clamp(page, 1, pages);
+        var ordered = tab == "upcoming" ? query.OrderBy(a => a.AppointmentDate)
+            : query.OrderByDescending(a => a.AppointmentDate);
+        var items = await Visits(ordered.ThenByDescending(a => a.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize)).ToListAsync(ct);
+        return View(new HistoryVM(items, tab, page, pages, upcomingCount, pastCount, cancelledCount));
     }
 
     private Task<DoctorVM?> DoctorAsync(int id, CancellationToken ct) =>
@@ -31,11 +54,10 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
         if (doctor == null) return NotFound();
 
         var model = new BookingVM { Doctor = doctor };
-        var patientId = await ProfileIdAsync(db, ct);
-        if (patientId == 0) return Forbid();
+        var (user, patientId) = await ProfileAsync(ct);
+        if (user == null) return Forbid();
         if (patientId == null)
         {
-            var user = await db.Users.AsNoTracking().SingleAsync(u => u.Id == AccountId, ct);
             model.Details = new PatientDetailsVM
             {
                 FirstName = user.FirstName, LastName = user.LastName, Phone = user.PhoneNumber ?? ""
@@ -54,8 +76,8 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
             model.Doctor = await DoctorAsync(id, ct);
             if (model.Doctor == null) return NotFound();
 
-            var patientId = await ProfileIdAsync(db, ct);
-            if (patientId == 0) return Forbid();
+            var (user, patientId) = await ProfileAsync(ct);
+            if (user == null) return Forbid();
             if (patientId == null && model.Details == null)
                 return RedirectToAction(nameof(Create), new { id });
             if (patientId != null) model.Details = null;
@@ -63,15 +85,19 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
             if (model.Date is not DateTime date || date <= DateTime.Now ||
                 date >= DateTime.MaxValue.AddMinutes(-1) || date.Ticks % TimeSpan.TicksPerMinute != 0)
                 ModelState.AddModelError(nameof(model.Date), "Choose a future time in whole minutes.");
+            else if (WorkingSchedule.Parse(model.Doctor.Hours) is not { } schedule)
+                ModelState.AddModelError(nameof(model.Date), "Online booking is unavailable. Contact reception to confirm working hours.");
+            else if (!schedule.Allows(date))
+                ModelState.AddModelError(nameof(model.Date), $"Choose a time within {model.Doctor.Hours}, before closing.");
             if (!ModelState.IsValid) return View(model);
 
             var start = model.Date!.Value;
             var end = start.AddMinutes(1);
-            if (await appointments.Get(a => a.DoctorId == id &&
+            if (await appointments.Get(a => (a.DoctorId == id || (patientId != null && a.PatientId == patientId)) &&
                     a.AppointmentDate >= start && a.AppointmentDate < end &&
                     a.AppointmentStatus != AppointmentConstants.Cancelled, tracked: false).AnyAsync(ct))
             {
-                ModelState.AddModelError(nameof(model.Date), "This time is already booked. Choose another time.");
+                ModelState.AddModelError(nameof(model.Date), "This time is unavailable for you or the doctor. Choose another time.");
                 return View(model);
             }
 
@@ -79,11 +105,9 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
             {
                 var details = model.Details!;
                 var nationalId = details.NationalId.Trim();
-                if (await db.Patients.AnyAsync(p => p.NationalId == nationalId, ct))
+                if (await Patients.Get(p => p.NationalId == nationalId, tracked: false).AnyAsync(ct))
                 {
-                    ModelState.AddModelError("Details.NationalId",
-                        "Please contact reception to verify your existing patient file.");
-                    return View(model);
+                    return BookingFailed(model);
                 }
 
                 var patient = new Models.Patient
@@ -92,26 +116,35 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
                     Phone = details.Phone.Trim(), Age = details.Age!.Value,
                     Gender = details.Gender, NationalId = nationalId
                 };
-                db.Patients.Add(patient);
-                await db.SaveChangesAsync(ct);
+                if (!await Patients.CreateAsync(patient, ct) || await Patients.CommitAsync(ct) <= 0)
+                    return BookingFailed(model);
+
                 patientId = patient.Id;
-                db.UserClaims.Add(new IdentityUserClaim<string>
-                {
-                    UserId = AccountId, ClaimType = ProfileClaim, ClaimValue = patient.Id.ToString()
-                });
+                var link = await Users.AddClaimAsync(user, new Claim(ProfileClaim, patient.Id.ToString()));
+                if (!link.Succeeded)
+                    return BookingFailed(model);
             }
 
-            db.Appointments.Add(new Appointment
+            var appointment = new Appointment
             {
                 PatientId = patientId.Value, DoctorId = id, AppointmentDate = start,
-                AppointmentStatus = AppointmentConstants.Scheduled, CreatedByUserId = AccountId
-            });
-            await db.SaveChangesAsync(ct);
+                AppointmentStatus = AppointmentConstants.Scheduled, CreatedByUserId = user.Id
+            };
+            if (!await appointments.CreateAsync(appointment, ct) || await appointments.CommitAsync(ct) <= 0)
+                return BookingFailed(model);
+
             await transaction.CommitAsync(ct);
         }
         catch (Exception ex) when (ex.GetBaseException() is SqlException { Number: 1205 or 2601 or 2627 })
         {
-            TempData["Notice"] = "The booking changed while you were submitting. Check your appointments and retry.";
+            TempData["Error"] = "The booking changed while you were submitting. Check your appointments and retry.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        catch (Exception ex) when (ex is SqlException or DbUpdateException)
+        {
+            logger.LogError("Booking could not be confirmed for doctor {DoctorId} ({ErrorType})", id, ex.GetType().Name);
+            TempData["Error"] = "We couldn't confirm the booking. Check your appointments before trying again.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -119,21 +152,50 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
         return RedirectToAction(nameof(Index));
     }
 
+    private IActionResult BookingFailed(BookingVM model)
+    {
+        // Returning before CommitAsync disposes the uncommitted SQL transaction.
+        ModelState.AddModelError(string.Empty, "We couldn't complete your booking. Check your details or contact reception.");
+        return View("Create", model);
+    }
+
     [HttpPost]
     public async Task<IActionResult> Cancel(int id, CancellationToken ct)
     {
-        var patientId = await ProfileIdAsync(db, ct);
-        if (patientId is not > 0) return NotFound();
+        try
+        {
+            return await CancelOwnedAppointmentAsync(id, ct);
+        }
+        catch (Exception ex) when (ex is SqlException or DbUpdateException)
+        {
+            logger.LogError("Cancellation could not be confirmed for appointment {Id} ({ErrorType})", id, ex.GetType().Name);
+            TempData["Error"] = "We couldn't confirm cancellation. Check the appointment status before retrying.";
+            return RedirectToAction(nameof(Index));
+        }
+    }
+
+    private async Task<IActionResult> CancelOwnedAppointmentAsync(int id, CancellationToken ct)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        var (user, patientId) = await ProfileAsync(ct);
+        if (user == null || patientId is not > 0) return NotFound();
 
         var now = DateTime.Now;
-        var changed = await appointments.Get(a => a.Id == id && a.PatientId == patientId &&
+        var appointment = await appointments.Get(a => a.Id == id && a.PatientId == patientId &&
                 a.AppointmentStatus == AppointmentConstants.Scheduled &&
-                a.AppointmentDate > now && a.MedicalRecord == null, tracked: false)
-            .ExecuteUpdateAsync(set => set.SetProperty(a => a.AppointmentStatus, AppointmentConstants.Cancelled), ct);
-        if (changed == 0) return NotFound();
+                a.AppointmentDate > now && a.MedicalRecord == null, tracked: true)
+            .SingleOrDefaultAsync(ct);
+        if (appointment == null) return NotFound();
 
-        logger.LogInformation("Appointment {AppointmentId} cancelled by patient account {UserId}", id, AccountId);
+        appointment.AppointmentStatus = AppointmentConstants.Cancelled;
+        if (!appointments.Update(appointment) || await appointments.CommitAsync(ct) <= 0)
+        {
+            TempData["Error"] = "We couldn't cancel your appointment. Please try again.";
+            return RedirectToAction(nameof(Index));
+        }
+        await transaction.CommitAsync(ct);
+        logger.LogInformation("Appointment {AppointmentId} cancelled by patient account {UserId}", id, user.Id);
         TempData["Notice"] = "Appointment cancelled.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { tab = "cancelled" });
     }
 }

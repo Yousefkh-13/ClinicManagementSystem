@@ -1,11 +1,27 @@
 @model HistoryVM
 @{ ViewData["Title"] = "My appointments"; }
-<a class="button" asp-controller="Doctors" asp-action="Index">Book an appointment</a>
-<section>
-    <h2>Upcoming dates</h2>
-    <partial name="_Visits" model="Model.Upcoming" />
-</section>
-<section id="past">
-    <h2>Past appointments</h2>
-    <partial name="_Visits" model="Model.Past" />
-</section>
+<nav class="tabs" aria-label="Filter appointments">
+@foreach (var (key,label,count) in new[] { ("upcoming","Upcoming",Model.Upcoming), ("past","Past",Model.Past), ("cancelled","Cancelled",Model.Cancelled) })
+{
+    <a asp-action="Index" asp-route-tab="@key" aria-current="@(Model.Tab == key ? "page" : null)">@label (@count)</a>
+}
+</nav>
+@if (Model.Items.Count == 0)
+{
+    <p class="card">No @Model.Tab appointments.</p>
+}
+<partial name="_Visits" model="Model.Items" />
+@if (Model.Pages > 1)
+{
+    <nav class="lineup" aria-label="Appointment pages">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Index" asp-route-tab="@Model.Tab" asp-route-page="@(Model.Page - 1)">← Previous</a>
+        }
+        <span>Page @Model.Page of @Model.Pages</span>
+        @if (Model.Page < Model.Pages)
+        {
+            <a asp-action="Index" asp-route-tab="@Model.Tab" asp-route-page="@(Model.Page + 1)">Next →</a>
+        }
+    </nav>
+}

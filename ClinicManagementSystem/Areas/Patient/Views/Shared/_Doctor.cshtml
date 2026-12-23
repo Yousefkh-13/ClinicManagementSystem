@@ -1,5 +1,11 @@
 @model DoctorVM
-<p class="eyebrow">@Model.Specialty</p>
-<h2>Dr. @Model.Name</h2>
-<p class="prose">@(string.IsNullOrWhiteSpace(Model.Hours) ? "Contact reception for working hours" : Model.Hours)</p>
-<p><strong>EGP @Model.Price.ToString("N2")</strong> per consultation</p>
+@{ var initials = string.Concat(Model.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0]))); }
+<div class="lineup start">
+    <span class="avatar" aria-hidden="true">@initials</span>
+    <div><h2>Dr. @Model.Name</h2><span class="text-primary">@Model.Specialty</span></div>
+</div>
+<div class="rule">
+    <small><svg><use href="#clock"/></svg> Working hours</small>
+    <div class="prose mt-1">@(string.IsNullOrWhiteSpace(Model.Hours) ? "Not specified" : Model.Hours)</div>
+</div>
+<div class="lineup mt-auto"><small>Consultation fee</small><strong>EGP @Model.Price.ToString("N2")</strong></div>

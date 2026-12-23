@@ -1,37 +1,78 @@
 <style>
-    * { box-sizing:border-box }
-    body { margin:0; background:#f4f8fa; color:#17334b; font:1rem/1.55 system-ui,sans-serif }
-    header,article,fieldset { background:white; border:1px solid #dae5eb }
-    main,nav { width:min(1080px,92%); margin:auto }
-    nav,.row { display:flex; flex-wrap:wrap; gap:1.25rem; align-items:center }
-    nav { padding:1rem 0 }
-    main { padding:clamp(1rem,5vw,4rem) 0 }
-    a,.link { color:#07695f; font-weight:600; text-decoration:none }
-    a:hover,.link:hover { text-decoration:underline }
-    .brand { margin-right:auto; font-size:1.25rem; color:#17334b }
-    .brand b { background:#08776b; color:white; padding:0 .4rem; border-radius:.45rem }
-    .eyebrow { text-transform:uppercase; letter-spacing:.15em; font-size:.76rem; color:#07695f; font-weight:700 }
-    h1,h2,h3,p { margin:0 0 .9rem; overflow-wrap:anywhere }
-    h1 { font-size:clamp(1.9rem,5vw,2.7rem); letter-spacing:-.045em }
-    h2 { font-size:1.25rem }
-    section { margin-top:2rem }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:1rem }
-    article,fieldset,.notice { padding:1.45rem; border-radius:1rem; margin:0 0 1rem; min-width:0 }
-    .hero { background:#143750; color:white; padding:2rem }
-    .hero a { color:#9af1dc }
-    .notice,.badge { background:#d9f3ed; color:#09584e }
-    .badge { padding:.25rem .7rem; border-radius:2rem; font-size:.85rem; font-weight:600 }
-    .Cancelled { background:#fce5e4; color:#912832 }
-    .Completed { background:#e6eeff; color:#23487b }
-    .price { font-size:1.4rem; font-weight:650 }
-    input,select,button,.button { font:inherit; padding:.65rem .95rem; border:1px solid #adbfca; border-radius:.55rem }
-    input,select { display:block; width:100%; margin-top:.35rem; color:inherit; background:white }
-    label { display:block; flex:1; min-width:min(100%,180px); font-weight:500 }
-    .filters { align-items:end; margin-bottom:1.5rem }
-    button,.button { display:inline-block; background:#07695f; color:white; border:0; cursor:pointer; font-weight:600 }
-    .link { background:transparent; padding:0 }
-    .danger,.validation-summary-errors { color:#a72636 }
-    .prose { white-space:pre-wrap }
-    summary { cursor:pointer }
-    @@media(max-width:650px) { nav { gap:.8rem; font-size:.9rem } .brand { width:100% } .filters label { flex-basis:100% } }
+    :root { --rail: 240px; --ink:#172940; --muted:#586b82; --line:#dfe6ef }
+    body { background:#f4f7fb; color:var(--ink); font-size: .96rem }
+    a { text-decoration:none }
+    a:hover { text-decoration:underline }
+    svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
+    .topbar,.brand,.account,#sidebar a,.heading,.visit,.stat,.actions,.trail,.btn,.tabs,.lineup { display:flex; align-items:center; gap:.7rem }
+    .topbar { position:sticky; top:0; z-index:10; padding:0 2rem 0 1.15rem; background:#17212e; color:white; height:64px; gap:1rem }
+    .topbar a,.menu-toggle { color:inherit }
+    .brand { font-size:1.2rem; letter-spacing:-.03em; font-weight:700 }
+    .brand svg { padding:4px; background:#1674ef; width:30px; height:30px; border-radius:9px; fill:white }
+    .account { margin-left:auto; min-width:0; max-width:30vw }
+    .menu-toggle { background:none; border:0; padding:6px }
+    #sidebar { background:#202c3b; color:#cbd5e1; position:fixed; inset:64px auto 0 0; width:var(--rail); padding:0 14px; overflow-y:auto; z-index:5 }
+    .caption { text-transform:uppercase; letter-spacing:.13em; font-size:.69rem; font-weight:700; color:#a7b6ca; margin:2rem .9rem 1rem }
+    #sidebar a { gap:.9rem; padding:.85rem; margin-bottom:.35rem; color:inherit; border-radius:8px; font-weight:500 }
+    #sidebar a:hover { background:#324357; text-decoration:none }
+    #sidebar a[aria-current] { background:#0b63d9; color:white }
+    .collapsed-menu #sidebar { display:none }
+    main { margin-left:var(--rail) }
+    .collapsed-menu main { margin-left:0 }
+    .workspace { max-width:1230px; margin:auto; padding:clamp(1rem,3vw,2.7rem) }
+    .trail,small,.muted { font-size:.89rem; color:var(--muted) }
+    .trail { margin-bottom:.7rem }
+    .heading,.visit,.actions,.lineup { justify-content:space-between; flex-wrap:wrap }
+    .heading { margin-bottom:1.6rem }
+    h1,h2,h3,p,.card { overflow-wrap:anywhere }
+    h1,h2,h3 { letter-spacing:-.025em; font-weight:700; margin:0 }
+    h1 { font-size:clamp(1.65rem,3vw,2.15rem) }
+    h2 { font-size:1.2rem }
+    h3 { font-size:1.04rem }
+    .btn { display:inline-flex; justify-content:center; padding:.63rem 1rem; font-weight:600; font-size:.92rem; border-radius:8px }
+    .btn-primary { background:#095fda; border-color:#095fda }
+    .card,dialog { border:1px solid var(--line); box-shadow:0 3px 9px #182b4606; border-radius:14px; padding:clamp(1rem,2vw,1.5rem) }
+    .card { gap:1rem }
+    .tiles,.booking,.fields { display:grid; gap:1.15rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr)) }
+    .tiles { grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .tiles.directory { grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr)) }
+    .stat { flex-direction:row; color:inherit; gap:1rem }
+    .stat strong { display:block; font-size:1.8rem; line-height:1.2 }
+    .symbol,.avatar { color:#075ac9; background:#e8f1ff; display:grid; place-items:center; width:50px; height:50px; border-radius:14px; flex:none; font-weight:700; font-size:1.2rem }
+    .symbol svg { width:25px; height:25px }
+    .avatar { border-radius:50% }
+    .Completed { background:#dcf6ea; color:#09623d }
+    .Cancelled { background:#ffe7e8; color:#a21f32 }
+    .Scheduled { background:#e6efff; color:#074cae }
+    .badge { border-radius:2rem; font-size:.8rem; padding:.48rem .75rem }
+    .next { background:linear-gradient(110deg,#123661,#144f9d); color:white; margin:1.6rem 0; padding:clamp(1.3rem,3vw,2.5rem); gap:1.25rem }
+    .next h2 { font-size:1.6rem }
+    .next .tag { color:#c5dcff }
+    .tag { color:#145eba; font-weight:700; font-size:.76rem; letter-spacing:.09em; text-transform:uppercase }
+    .day { display:grid; place-items:center; background:#edf4ff; color:#1053ac; min-width:66px; padding:8px; border-radius:12px; font-size:.85rem; font-weight:600 }
+    .day b { font-size:1.55rem; line-height:1.2 }
+    .tile-link { color:inherit; transition:box-shadow .2s }
+    .tile-link:hover { border-color:#9bbfee; box-shadow:0 5px 16px #1d519715; text-decoration:none; color:#095fda }
+    .lineup.start { justify-content:flex-start }
+    .rule { border-top:1px solid var(--line); padding-top:1rem }
+    .form-control,.form-select { min-height:45px }
+    label { font-weight:600; display:block; margin-bottom:.35rem }
+    .field-validation-error,.validation-summary-errors { color:#a21f32; font-size:.9rem }
+    .input-validation-error { border-color:#b72837 }
+    .booking { grid-template-columns:minmax(0,1.8fr) minmax(265px,1fr); align-items:start }
+    .tabs { border-bottom:1px solid var(--line); margin-bottom:1.2rem; gap:1.45rem; flex-wrap:wrap }
+    .tabs a { padding:.75rem .15rem; font-weight:600; color:var(--muted); border-bottom:3px solid transparent }
+    .tabs a[aria-current] { border-color:#0d6efd; color:#095fda }
+    .visit { flex-direction:row; margin-bottom:1rem }
+    .prose { white-space:pre-wrap; margin:0 }
+    dialog { max-width:min(92vw,440px); color:inherit }
+    dialog::backdrop { background:#0d1c3480 }
+    @@media(max-width:1060px) { .stat { padding:1rem; gap:.65rem } .stat .symbol { width:36px; height:36px } .booking { grid-template-columns:1fr } .booking aside { grid-row:1 } }
+    @@media(max-width:840px) { main { margin:0 } #sidebar { position:static; width:100%; padding:1rem } .caption { margin:.5rem } }
+    @@media(max-width:660px) {
+        .topbar { padding:0 .65rem; gap:.45rem } .brand { font-size:1rem; gap:.35rem } .account span { display:none }
+        .tiles { grid-template-columns:1fr; gap:.7rem } .stat strong { font-size:1.4rem; display:inline; margin-left:.45rem }
+        .tabs { gap:.55rem; font-size:.82rem } .visit .actions { width:100% } .btn { padding:.6rem .8rem }
+    }
+    @@media print { .topbar,#sidebar,.trail,.btn,.tabs { display:none } main { margin:0 } .card { break-inside:avoid; box-shadow:none } }
 </style>

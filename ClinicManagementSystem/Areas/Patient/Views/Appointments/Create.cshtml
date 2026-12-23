@@ -1,29 +1,94 @@
 @model BookingVM
-@{ ViewData["Title"] = "Book an appointment"; }
-<article><partial name="_Doctor" model="Model.Doctor!" /></article>
-<form method="post" asp-action="Create" asp-route-id="@Model.Doctor!.Id">
-    <div asp-validation-summary="All" role="alert"></div>
-    @if (Model.Details != null)
-    {
-        <fieldset>
-            <legend>First visit · Your patient file</legend>
-            <p>Already registered at reception? Contact the clinic to link your file before booking.</p>
-            <div class="grid">
-                <label>First name<input asp-for="Details.FirstName" autocomplete="given-name" required /></label>
-                <label>Last name<input asp-for="Details.LastName" autocomplete="family-name" required /></label>
-                <label>Phone<input asp-for="Details.Phone" autocomplete="tel" required /></label>
-                <label>Age<input asp-for="Details.Age" min="0" max="120" required /></label>
-                <label>Gender<select asp-for="Details.Gender" required>
-                    <option value="">Select gender</option><option>Male</option><option>Female</option>
-                </select></label>
-                <label>National ID<input asp-for="Details.NationalId" autocomplete="off" required /></label>
+@{
+    ViewData["Title"] = "Book an appointment";
+    var doctor = Model.Doctor!;
+    var schedule = WorkingSchedule.Parse(doctor.Hours);
+}
+@if (schedule == null)
+{
+    <p class="alert alert-warning" role="alert">Online booking is unavailable. Contact reception to confirm working hours.</p>
+    <a asp-controller="Doctors" asp-action="Index">Back to doctors</a>
+    return;
+}
+<div class="booking">
+    <form method="post" class="card" asp-action="Create" asp-route-id="@doctor.Id">
+        <div asp-validation-summary="ModelOnly" role="alert"></div>
+        @if (Model.Details != null)
+        {
+            <h2>Patient details</h2>
+            <small>First booking only. If reception already created your file, contact the clinic to verify your details.</small>
+            <div class="fields">
+                <div>
+                    <label asp-for="Details.FirstName">First name</label>
+                    <input asp-for="Details.FirstName" class="form-control" autocomplete="given-name" required />
+                    <span asp-validation-for="Details.FirstName"></span>
+                </div>
+                <div>
+                    <label asp-for="Details.LastName">Last name</label>
+                    <input asp-for="Details.LastName" class="form-control" autocomplete="family-name" required />
+                    <span asp-validation-for="Details.LastName"></span>
+                </div>
+                <div>
+                    <label asp-for="Details.Phone">Mobile number</label>
+                    <input asp-for="Details.Phone" class="form-control" type="tel" placeholder="01012345678" autocomplete="tel" required />
+                    <span asp-validation-for="Details.Phone"></span>
+                </div>
+                <div>
+                    <label asp-for="Details.Age">Age</label>
+                    <input asp-for="Details.Age" class="form-control" min="0" max="120" required />
+                    <span asp-validation-for="Details.Age"></span>
+                </div>
+                <div>
+                    <label asp-for="Details.Gender">Gender</label>
+                    <select asp-for="Details.Gender" class="form-select" required>
+                        <option value="">Select gender</option><option>Male</option><option>Female</option>
+                    </select>
+                    <span asp-validation-for="Details.Gender"></span>
+                </div>
+                <div>
+                    <label asp-for="Details.NationalId">National ID</label>
+                    <input asp-for="Details.NationalId" class="form-control" inputmode="numeric" maxlength="14" placeholder="14 digits" autocomplete="off" required />
+                    <span asp-validation-for="Details.NationalId"></span>
+                </div>
             </div>
-        </fieldset>
-    }
-    <fieldset>
-        <label>Date and time (clinic local time)
-            <input asp-for="Date" type="datetime-local" min="@DateTime.Now.AddMinutes(1).ToString("yyyy-MM-ddTHH:mm")" required />
-        </label>
-    </fieldset>
-    <div class="row"><button>Confirm booking</button><a asp-controller="Doctors" asp-action="Index">Back to doctors</a></div>
-</form>
+        }
+        <div>
+            <label asp-for="Date">Date and time (clinic local time)</label>
+            <input asp-for="Date" class="form-control" aria-describedby="hours hours-error" type="datetime-local"
+                   min="@DateTime.Now.AddMinutes(1).ToString("yyyy-MM-ddTHH:mm")" required />
+            <small id="hours">Choose a time within @doctor.Hours, before closing.</small>
+            <span asp-validation-for="Date" class="d-block"></span>
+            <div id="hours-error" class="text-danger" role="alert"></div>
+        </div>
+        <div class="actions rule">
+            <a asp-controller="Doctors" asp-action="Index">Back to doctors</a>
+            <button class="btn btn-primary">Confirm booking</button>
+        </div>
+    </form>
+    <aside class="card">
+        <div class="tag">Booking summary</div>
+        <partial name="_Doctor" model="doctor" />
+        <div class="rule"><small>Selected time</small><div id="chosen" aria-live="polite">Choose a date and time</div></div>
+    </aside>
+</div>
+<script>
+    (() => {
+        const field = document.getElementById("Date");
+        const days = @Json.Serialize(schedule.Days);
+        const error = document.getElementById("hours-error");
+        function checkHours() {
+            const value = field.valueAsNumber;
+            const date = new Date(value);
+            const minutes = date.getUTCHours() * 60 + date.getUTCMinutes();
+            const valid = !Number.isFinite(value) || (days.includes(date.getUTCDay())
+                && minutes >= @schedule.StartMinute && minutes < @schedule.EndMinute);
+            error.textContent = valid ? "" : "Choose a working day and time before closing.";
+            field.setCustomValidity(error.textContent);
+            document.getElementById("chosen").textContent = Number.isFinite(value)
+                ? date.toLocaleString("en-GB", {dateStyle:"medium", timeStyle:"short", timeZone:"UTC"})
+                : "Choose a date and time";
+        }
+        field.addEventListener("input", checkHours);
+        checkHours();
+    })();
+</script>

@@ -1,21 +1,50 @@
 @model DashboardVM
-@{ ViewData["Title"] = "Welcome, " + User.Identity?.Name; }
-<article class="hero">
-    <h2>Next appointment</h2>
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Heading"] = $"Welcome, {User.Identity?.Name}";
+}
+<div class="tiles">
+@foreach (var (title, count, tab, icon) in new[] {
+    ("Upcoming", Model.Upcoming, "upcoming", "calendar"),
+    ("Completed", Model.Completed, "past", "check"),
+    ("Cancelled", Model.Cancelled, "cancelled", "cancel") })
+{
+    <a class="card stat tile-link" asp-controller="Appointments" asp-action="Index" asp-route-tab="@tab">
+        <span class="symbol @title"><svg><use href="#@icon"/></svg></span>
+        <span><small>@title</small> <strong>@count</strong></span>
+    </a>
+}
+</div>
+<section class="card next">
+    <div class="tag">Next appointment</div>
     @if (Model.Next is { } next)
     {
-        <p class="price">@next.Date.ToString("ddd, dd MMM yyyy · h:mm tt")</p>
-        <p>Dr. @next.DoctorName · @next.Specialty</p>
-        <a asp-controller="Appointments" asp-action="Index">Manage appointments →</a>
+        <div class="lineup">
+            <div>
+                <h2>Dr. @next.DoctorName</h2>
+                <p class="my-2">@next.Specialty</p>
+                <svg><use href="#calendar"/></svg> @next.Date.ToString("dddd, dd MMMM yyyy · h:mm tt")
+            </div>
+            <a class="btn btn-light" asp-controller="Appointments" asp-action="Index">Manage appointment →</a>
+        </div>
     }
     else
     {
-        <p>You have no upcoming appointments.</p>
-        <a asp-controller="Doctors" asp-action="Index">Find a doctor →</a>
+        <div class="lineup">
+            <div><h2>No upcoming appointments</h2><p class="mb-0 mt-2">Compare doctors, working hours and consultation fees.</p></div>
+            <a class="btn btn-light" asp-controller="Doctors" asp-action="Index">Find a doctor →</a>
+        </div>
     }
-</article>
-<div class="grid">
-    <article><h2>@Model.Upcoming scheduled</h2><a asp-controller="Doctors" asp-action="Index">Book an appointment</a></article>
-    <article><h2>@Model.Past past appointments</h2><a asp-controller="Appointments" asp-action="Index" asp-fragment="past">View history and records</a></article>
-    <article><h2>Specialties</h2><a asp-controller="Specialties" asp-action="Index">Compare consultation fees</a></article>
+</section>
+<h2 class="mb-3">Quick actions</h2>
+<div class="tiles">
+@foreach (var (target, label, icon) in new[] {
+    ("Specialties", "Browse specialties", "plus"), ("Appointments", "My appointments", "calendar"),
+    ("MedicalRecords", "Medical records", "file") })
+{
+    <a class="card tile-link" asp-controller="@target" asp-action="Index">
+        <span class="lineup"><svg class="text-primary"><use href="#@icon"/></svg> →</span>
+        <strong>@label</strong>
+    </a>
+}
 </div>
