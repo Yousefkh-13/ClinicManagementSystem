@@ -7,15 +7,18 @@ public class DbInitializer : IDbInitializer
     private readonly ApplicationDbContext _context;
     private readonly RoleManager<IdentityRole> _roleManager;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IConfiguration _configuration;
 
     public DbInitializer(
         ApplicationDbContext context,
         RoleManager<IdentityRole> roleManager,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        IConfiguration configuration)
     {
         _context = context;
         _roleManager = roleManager;
         _userManager = userManager;
+        _configuration = configuration;
     }
 
     public void Initialize()
@@ -41,44 +44,32 @@ public class DbInitializer : IDbInitializer
             }
         }
 
-        // 3. Seed Admin Account
-        const string adminEmail = "admin@clinic.com";
-        if (_userManager.FindByEmailAsync(adminEmail).GetAwaiter().GetResult() is null)
-        {
-            ApplicationUser adminUser = new()
-            {
-                UserName = adminEmail,
-                Email = adminEmail,
-                FirstName = "Clinic",
-                LastName = "Admin",
-                EmailConfirmed = true
-            };
+        // 3. Seed Admin and Receptionist Accounts using SeedUser method
+        SeedUser("admin@clinic.com", "Admin", RoleConstants.ADMIN_ROLE,
+            _configuration["SeedUsers:AdminPassword"]);
 
-            var createResult = _userManager.CreateAsync(adminUser, "Abcd@1234#").GetAwaiter().GetResult();
-            if (createResult.Succeeded)
-            {
-                _userManager.AddToRoleAsync(adminUser, RoleConstants.ADMIN_ROLE).GetAwaiter().GetResult();
-            }
-        }
-
-        // 4. Seed Receptionist Account
-        const string receptionEmail = "reception@clinic.com";
-        if (_userManager.FindByEmailAsync(receptionEmail).GetAwaiter().GetResult() is null)
-        {
-            ApplicationUser receptionUser = new()
-            {
-                UserName = receptionEmail,
-                Email = receptionEmail,
-                FirstName = "Clinic",
-                LastName = "Receptionist",
-                EmailConfirmed = true
-            };
-
-            var createResult = _userManager.CreateAsync(receptionUser, "Reception123#").GetAwaiter().GetResult();
-            if (createResult.Succeeded)
-            {
-                _userManager.AddToRoleAsync(receptionUser, RoleConstants.RECEPTIONIST_ROLE).GetAwaiter().GetResult();
-            }
-        }
+        SeedUser("reception@clinic.com", "Receptionist", RoleConstants.RECEPTIONIST_ROLE,
+            _configuration["SeedUsers:ReceptionistPassword"]);
     }
+
+    // Helper method to retrieve seed passwords from configuration
+    private void SeedUser(string email, string lastName, string role, string? password)
+    {
+        if (string.IsNullOrEmpty(password)) return; 
+        if (_userManager.FindByEmailAsync(email).GetAwaiter().GetResult() is not null) return;
+
+        ApplicationUser user = new()
+        {
+            UserName = email,
+            Email = email,
+            FirstName = "Clinic",
+            LastName = lastName,
+            EmailConfirmed = true
+        };
+
+        var result = _userManager.CreateAsync(user, password).GetAwaiter().GetResult();
+        if (result.Succeeded)
+            _userManager.AddToRoleAsync(user, role).GetAwaiter().GetResult();
+    }
+
 }
