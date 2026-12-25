@@ -70,8 +70,14 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
                 }
                 return View(registerVM);
             }
-
-            await _userManager.AddToRoleAsync(user, RoleConstants.PATIENT_ROLE);
+            
+            var roleResult = await _userManager.AddToRoleAsync(user, RoleConstants.PATIENT_ROLE);
+            if (!roleResult.Succeeded) 
+            {
+                await _userManager.DeleteAsync(user);
+                ModelState.AddModelError(string.Empty, "Failed to create account, please try again");
+                return View(registerVM);
+            }
 
             {
                 //Generate email confirmation token

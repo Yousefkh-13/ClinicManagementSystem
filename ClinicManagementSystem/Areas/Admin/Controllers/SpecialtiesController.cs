@@ -27,8 +27,8 @@ public class SpecialtiesController : Controller
         return View();
     }
 
-
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Specialty specialty, CancellationToken ct)
     {
         if (!ModelState.IsValid)
@@ -52,8 +52,6 @@ public class SpecialtiesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-
-
     [HttpGet]
     public IActionResult Update(int id)
     {
@@ -66,6 +64,7 @@ public class SpecialtiesController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(int id, Specialty specialty, CancellationToken ct)
     {
         if (specialty is null)
@@ -75,7 +74,7 @@ public class SpecialtiesController : Controller
             return View(specialty);
 
         var checkName = _repository.GetOne(e =>
-        e.Id != id &&// استثني العنصر الي انا واقفه عاليه علشان مش يقول انه مكرر
+        e.Id != id &&
         e.Name.ToLower().Trim() == specialty.Name.ToLower().Trim());
 
         if (checkName is not null)
@@ -100,6 +99,7 @@ public class SpecialtiesController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleStatus(int id, CancellationToken ct)
     {
         var specialty = _repository.GetOne(e => e.Id == id);
