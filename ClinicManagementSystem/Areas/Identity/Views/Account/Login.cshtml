@@ -69,6 +69,10 @@
                            asp-controller="@ControllerConstants.ACCOUNT_CONTROLLER"
                            asp-action="@nameof(AccountController.Register)">Register</a>
                     </div>
+
+                    <div class="text-center mt-2">
+                        <a asp-area="Identity" asp-controller="Account" asp-action="ResendConfirmation">Resend confirmation email</a>
+                    </div>
                 </div>
             </div>
         </div>
