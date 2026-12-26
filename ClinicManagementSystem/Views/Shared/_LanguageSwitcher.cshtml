@@ -1,0 +1,10 @@
+﻿@using System.Globalization
+@{
+    var isArabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
+<form asp-area="" asp-controller="Localization" asp-action="SetLanguage"
+      asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" method="post">
+    <button type="submit" name="culture" value="@(isArabic ? "en" : "ar")" class="btn btn-link nav-link text-dark">
+        @(isArabic ? "English" : "العربية")
+    </button>
+</form>

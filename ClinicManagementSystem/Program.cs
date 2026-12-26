@@ -2,6 +2,7 @@ using ClinicManagementSystem.Data;
 using ClinicManagementSystem.Data.DbInitializer;
 using ClinicManagementSystem.Helpers;
 using ClinicManagementSystem.Repositories;
+using ClinicManagementSystem.Resources;
 using ClinicManagementSystem.Servies;
 
 namespace ClinicManagementSystem
@@ -13,7 +14,16 @@ namespace ClinicManagementSystem
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            builder.Services.AddControllersWithViews();
+            //builder.Services.AddControllersWithViews();
+
+            // Add localization services
+            builder.Services.AddLocalization();
+            builder.Services.AddControllersWithViews()
+                .AddViewLocalization()
+                .AddDataAnnotationsLocalization(options =>
+                    options.DataAnnotationLocalizerProvider = (type, factory) =>
+                        factory.Create(typeof(SharedResource)));
+
 
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -31,7 +41,7 @@ namespace ClinicManagementSystem
             builder.Services.AddScoped<IDbInitializer, DbInitializer>();
             builder.Services.AddScoped<ClinicAccessHelper>();
 
-            builder.Services.AddHttpContextAccessor();          
+            builder.Services.AddHttpContextAccessor();
             builder.Services.AddScoped<PasswordResetCookieHelper>();
 
             // Add Identity Services (without Roles)
@@ -69,6 +79,13 @@ namespace ClinicManagementSystem
 
             app.UseHttpsRedirection();
             app.UseRouting();
+
+            // Configure localization
+            app.UseRequestLocalization(new RequestLocalizationOptions()
+                .SetDefaultCulture("en")
+                .AddSupportedCultures("en")
+                .AddSupportedUICultures("en", "ar"));
+
 
             app.UseAuthentication();
             app.UseAuthorization();

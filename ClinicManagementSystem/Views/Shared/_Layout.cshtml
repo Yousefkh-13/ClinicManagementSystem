@@ -1,11 +1,20 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+@* <html lang="en">*@
+
+@{
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+}
+<html lang="@culture.TwoLetterISOLanguageName" dir="@(culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ClinicManagementSystem</title>
     <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    
+    @* <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" /> *@
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/@(culture.TextInfo.IsRightToLeft ? "bootstrap.rtl.min.css" : "bootstrap.min.css")" />
+    
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ClinicManagementSystem.styles.css" asp-append-version="true" />
 </head>
@@ -27,6 +36,9 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
+
+                    <partial name="_LanguageSwitcher" />
+
                 </div>
             </div>
         </nav>
