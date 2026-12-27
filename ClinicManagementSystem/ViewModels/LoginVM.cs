@@ -4,11 +4,12 @@ namespace ClinicManagementSystem.ViewModels;
 
 public class LoginVM
 {
-    [Required]
+    [Required(ErrorMessage = "The {0} field is required.")]
     [Display(Name = "Email or Username")]
     public string UserNameOrEmail { get; set; } = string.Empty;
 
-    [Required]
+    [Required(ErrorMessage = "The {0} field is required.")]
+    [Display(Name = "Password")]
     [DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;
 

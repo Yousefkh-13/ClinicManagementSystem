@@ -4,9 +4,8 @@ namespace ClinicManagementSystem.ViewModels;
 
 public class ValidateOTPVM
 {
-    //[Required]
-    //[EmailAddress]
-    //public string Email { get; set; } = string.Empty;
-    [Required]
+    
+    [Required(ErrorMessage = "The {0} field is required.")]
+    [Display(Name = "OTP")]
     public string OTP { get; set; } = string.Empty;
 }

@@ -1,6 +1,7 @@
 ﻿using ClinicManagementSystem.Helpers;
-using Microsoft.AspNetCore.Authorization;
 using System.Security.Cryptography;
+using ClinicManagementSystem.Resources;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagementSystem.Areas.Identity.Controllers
 {
@@ -12,19 +13,25 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         private readonly IRepository<ApplicationUserOTP> _applicationUserOTPRepository;
         private readonly IEmailSender _emailSender;
         private readonly PasswordResetCookieHelper _passwordResetCookieHelper;
+        private readonly IStringLocalizer<SharedResource> _localizer;
+
+
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             IRepository<ApplicationUserOTP> applicationUserOTPRepository,
             IEmailSender emailSender,
-            PasswordResetCookieHelper passwordResetCookieHelper)
+            PasswordResetCookieHelper passwordResetCookieHelper,
+            IStringLocalizer<SharedResource> localizer
+            )
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _applicationUserOTPRepository = applicationUserOTPRepository;
             _emailSender = emailSender;
             _passwordResetCookieHelper = passwordResetCookieHelper;
+            _localizer = localizer;
         }
 
         private async Task<IActionResult?> RedirectIfAuthenticatedAsync()
@@ -66,7 +73,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
 
                 foreach (var item in result.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, item.Description);
+                    ModelState.AddModelError(string.Empty, _localizer[item.Description]);
                 }
                 return View(registerVM);
             }
@@ -75,7 +82,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             if (!roleResult.Succeeded)
             {
                 await _userManager.DeleteAsync(user);
-                ModelState.AddModelError(string.Empty, "Failed to create account, please try again");
+                ModelState.AddModelError(string.Empty, _localizer["Failed to create account, please try again"]);
                 return View(registerVM);
             }
 
@@ -87,7 +94,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
                 await _emailSender.SendEmailAsync(user.Email!, "Confirm Your Account", body);
             }
 
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Account created successfully, please verify your account";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Account created successfully, please verify your account"].Value;
             return RedirectToAction(nameof(Login));
         }
 
@@ -104,7 +111,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
                 TempData[NotificationConstants.ERROR_NOTIFICATION] = String.Join(", ", result.Errors.Select(e => e.Description));
             else
             {
-                TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Email confirmed, you can now login";
+                TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Email confirmed, you can now login"].Value;
             }
             return RedirectToAction(nameof(Login));
         }
@@ -137,7 +144,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
                 await _emailSender.SendEmailAsync(user.Email!, "Confirm Your Account", body);
             }
 
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "If this email needs confirmation, we sent you a link";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["If this email needs confirmation, we sent you a link"].Value;
             return RedirectToAction(nameof(Login));
         }
 
@@ -168,8 +175,8 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
 
             if (user is null)
             {
-                ModelState.AddModelError(nameof(LoginVM.UserNameOrEmail), "Invalid User Name or Email");
-                ModelState.AddModelError(nameof(LoginVM.Password), "Invalid Password");
+                ModelState.AddModelError(nameof(LoginVM.UserNameOrEmail), _localizer["Invalid User Name or Email"]);
+                ModelState.AddModelError(nameof(LoginVM.Password), _localizer["Invalid Password"]);
                 return View(loginVM);
             }
 
@@ -177,24 +184,24 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
 
             if (signInResult.IsLockedOut)
             {
-                ModelState.AddModelError(nameof(LoginVM.UserNameOrEmail), "Too many failed attempts, please try again later");
+                ModelState.AddModelError(nameof(LoginVM.UserNameOrEmail), _localizer["Too many failed attempts, please try again later"]);
                 return View(loginVM);
             }
 
             if (signInResult.IsNotAllowed)
             {
-                ModelState.AddModelError(nameof(LoginVM.UserNameOrEmail), "Verify your account");
+                ModelState.AddModelError(nameof(LoginVM.UserNameOrEmail), _localizer["Verify your account"]);
                 return View(loginVM);
             }
 
             if (!signInResult.Succeeded)
             {
-                ModelState.AddModelError(nameof(LoginVM.UserNameOrEmail), "Invalid User Name or Email");
-                ModelState.AddModelError(nameof(LoginVM.Password), "Invalid Password");
+                ModelState.AddModelError(nameof(LoginVM.UserNameOrEmail), _localizer["Invalid User Name or Email"]);
+                ModelState.AddModelError(nameof(LoginVM.Password), _localizer["Invalid Password"]);
                 return View(loginVM);
             }
 
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = $"Welcome Back {user.FirstName} {user.LastName}";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Welcome Back {0} {1}", user.FirstName, user.LastName].Value;
             return await RedirectBasedOnRoleAsync(user);
 
         }
@@ -204,7 +211,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Logout successfully";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Logout successfully"].Value;
             return RedirectToAction(nameof(Login));
         }
 
@@ -261,9 +268,12 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             var redirect = await RedirectIfAuthenticatedAsync();
             if (redirect is not null) return redirect;
 
-            if (TempData["RedirectToValidateOTP"] is null)
+            if (TempData["RedirectToValidateOTP"] is null &&
+                _passwordResetCookieHelper.Read(CookieConstants.OTP_COOKIE) is null)
                 return NotFound();
+
             return View();
+
         }
 
         [HttpPost]
@@ -280,7 +290,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
 
             if (user is null || await _userManager.IsLockedOutAsync(user))
             {
-                TempData[NotificationConstants.ERROR_NOTIFICATION] = "Invalid OTP";
+                TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Invalid OTP"].Value;
                 TempData["RedirectToValidateOTP"] = Guid.NewGuid();
                 return RedirectToAction(nameof(ValidateOTP));
             }
@@ -294,13 +304,13 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             {
                 await _userManager.AccessFailedAsync(user);
 
-                TempData[NotificationConstants.ERROR_NOTIFICATION] = $"Invalid OTP";
+                TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Invalid OTP"].Value;
 
                 TempData["RedirectToValidateOTP"] = Guid.NewGuid();
                 return RedirectToAction(nameof(ValidateOTP));
             }
 
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = $"Change your password";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Change your password"].Value;
             otpInDB.IsUsed = true;
             await _applicationUserOTPRepository.CommitAsync();
 
@@ -346,12 +356,12 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             {
                 foreach (var item in result.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, item.Description);
+                    ModelState.AddModelError(string.Empty, _localizer[item.Description]);
                 }
                 return View(newPasswordVM);
             }
 
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = $"Password successfully changed";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Password successfully changed"].Value;
 
             _passwordResetCookieHelper.Delete(CookieConstants.RESET_COOKIE);
 
