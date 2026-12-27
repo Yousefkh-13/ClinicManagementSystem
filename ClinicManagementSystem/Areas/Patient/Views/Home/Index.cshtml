@@ -1,7 +1,9 @@
 @model DashboardVM
+@inject Microsoft.AspNetCore.Identity.UserManager<ClinicManagementSystem.Models.ApplicationUser> UserManager
 @{
-    ViewData["Title"] = "Dashboard";
-    ViewData["Heading"] = $"Welcome, {User.Identity?.Name}";
+    ViewData["Title"] = L["Dashboard"].Value;
+    var user = await UserManager.GetUserAsync(User);
+    ViewData["Heading"] = L["Welcome, {0}", $"{user?.FirstName} {user?.LastName}"].Value;
 }
 <div class="tiles">
 @foreach (var (title, count, tab, icon) in new[] {
@@ -11,32 +13,38 @@
 {
     <a class="card stat tile-link" asp-controller="Appointments" asp-action="Index" asp-route-tab="@tab">
         <span class="symbol @title"><svg><use href="#@icon"/></svg></span>
-        <span><small>@title</small> <strong>@count</strong></span>
+            <span><small>@L[title]</small> <strong>@count</strong></span>
     </a>
 }
 </div>
 <section class="card next">
-    <div class="tag">Next appointment</div>
+    <div class="tag">@L["Next appointment"]</div>
     @if (Model.Next is { } next)
     {
         <div class="lineup">
             <div>
                 <h2>Dr. @next.DoctorName</h2>
                 <p class="my-2">@next.Specialty</p>
-                <svg><use href="#calendar"/></svg> @next.Date.ToString("dddd, dd MMMM yyyy · h:mm tt")
+                <svg><use href="#calendar" /></svg> 
+                
+                @next.Date.ToString("dddd, dd MMMM yyyy · h:mm tt"), 
+                System.Globalization.CultureInfo.CurrentUICulture.Name == "ar" ? 
+                new System.Globalization.CultureInfo("ar-EG") : 
+                System.Globalization.CultureInfo.CurrentCulture)
+
             </div>
-            <a class="btn btn-light" asp-controller="Appointments" asp-action="Index">Manage appointment →</a>
+            <a class="btn btn-light" asp-controller="Appointments" asp-action="Index">@L["Manage appointment →"]</a>
         </div>
     }
     else
     {
         <div class="lineup">
-            <div><h2>No upcoming appointments</h2><p class="mb-0 mt-2">Compare doctors, working hours and consultation fees.</p></div>
-            <a class="btn btn-light" asp-controller="Doctors" asp-action="Index">Find a doctor →</a>
+            <div><h2>@L["No upcoming appointments"]</h2><p class="mb-0 mt-2">@L["Compare doctors, working hours and consultation fees."]</p></div>
+            <a class="btn btn-light" asp-controller="Doctors" asp-action="Index">@L["Find a doctor →"]</a>
         </div>
     }
 </section>
-<h2 class="mb-3">Quick actions</h2>
+<h2 class="mb-3">@L["Quick actions"]</h2>
 <div class="tiles">
 @foreach (var (target, label, icon) in new[] {
     ("Specialties", "Browse specialties", "plus"), ("Appointments", "My appointments", "calendar"),
@@ -44,7 +52,7 @@
 {
     <a class="card tile-link" asp-controller="@target" asp-action="Index">
         <span class="lineup"><svg class="text-primary"><use href="#@icon"/></svg> →</span>
-        <strong>@label</strong>
+        <strong>@L[label]</strong>
     </a>
 }
 </div>

@@ -50,6 +50,12 @@ public class DbInitializer : IDbInitializer
 
         SeedUser("reception@clinic.com", "Receptionist", RoleConstants.RECEPTIONIST_ROLE,
             _configuration["SeedUsers:ReceptionistPassword"]);
+
+        SeedUser("doctor@clinic.com", "Doctor", RoleConstants.DOCTOR_ROLE,
+            _configuration["SeedUsers:DoctorPassword"]);
+
+        SeedUser("patient@clinic.com", "Patient", RoleConstants.PATIENT_ROLE,
+            _configuration["SeedUsers:PatientPassword"]);
     }
 
     // Helper method to retrieve seed passwords from configuration
