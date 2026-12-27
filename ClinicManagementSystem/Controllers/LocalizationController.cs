@@ -6,7 +6,8 @@ namespace ClinicManagementSystem.Controllers
     {
 
         // GET: /Localization/SetLanguage
-        [HttpPost]
+        //[HttpPost]
+        [HttpPost("/Localization/SetLanguage")]
         [ValidateAntiForgeryToken]
         public IActionResult SetLanguage(string culture, string returnUrl = "/")
         {

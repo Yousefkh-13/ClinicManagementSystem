@@ -21,5 +21,6 @@ global using Microsoft.AspNetCore.Identity;
 global using Microsoft.AspNetCore.Identity.UI.Services;
 
 // Localization
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Localization;
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Localization;
+
