@@ -132,8 +132,17 @@
   <data name="Book appointment" xml:space="preserve">
     <value>حجز موعد</value>
   </data>
+  <data name="Booked by {0}" xml:space="preserve">
+    <value>حجز بواسطة {0}</value>
+  </data>
   <data name="Browse specialties" xml:space="preserve">
     <value>تصفح التخصصات</value>
+  </data>
+  <data name="Cancel appointment" xml:space="preserve">
+    <value>إلغاء الموعد</value>
+  </data>
+  <data name="Cancel this appointment?" xml:space="preserve">
+    <value>إلغاء هذا الموعد؟</value>
   </data>
   <data name="Cancelled" xml:space="preserve">
     <value>الملغاة</value>
@@ -149,6 +158,9 @@
   </data>
   <data name="Completed" xml:space="preserve">
     <value>المكتملة</value>
+  </data>
+  <data name="Confirm cancellation" xml:space="preserve">
+    <value>تأكيد الإلغاء</value>
   </data>
   <data name="Confirm Password" xml:space="preserve">
     <value>تأكيد كلمة المرور</value>
@@ -207,6 +219,9 @@
   <data name="Invalid User Name or Email" xml:space="preserve">
     <value>اسم المستخدم أو البريد غير صحيح</value>
   </data>
+  <data name="Keep appointment" xml:space="preserve">
+    <value>الإبقاء على الموعد</value>
+  </data>
   <data name="Last Name" xml:space="preserve">
     <value>اسم العائلة</value>
   </data>
@@ -228,14 +243,23 @@
   <data name="My profile" xml:space="preserve">
     <value>ملفي الشخصي</value>
   </data>
+  <data name="Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
   <data name="Next appointment" xml:space="preserve">
     <value>موعدك القادم</value>
+  </data>
+  <data name="No appointments." xml:space="preserve">
+    <value>لا توجد مواعيد.</value>
   </data>
   <data name="No upcoming appointments" xml:space="preserve">
     <value>لا توجد مواعيد قادمة</value>
   </data>
   <data name="OTP" xml:space="preserve">
     <value>كود التحقق</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>صفحة {0} من {1}</value>
   </data>
   <data name="Password" xml:space="preserve">
     <value>كلمة المرور</value>
@@ -246,6 +270,9 @@
   <data name="Passwords do not match." xml:space="preserve">
     <value>كلمتا المرور غير متطابقتين.</value>
   </data>
+  <data name="Past" xml:space="preserve">
+    <value>السابقة</value>
+  </data>
   <data name="Patient portal" xml:space="preserve">
     <value>بوابة المريض</value>
   </data>
@@ -254,6 +281,9 @@
   </data>
   <data name="Please enter and confirm your new password." xml:space="preserve">
     <value>أدخل كلمة المرور الجديدة وأكدها.</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>السابق</value>
   </data>
   <data name="Quick actions" xml:space="preserve">
     <value>إجراءات سريعة</value>
@@ -273,6 +303,9 @@
   <data name="Resend OTP" xml:space="preserve">
     <value>إعادة إرسال الكود</value>
   </data>
+  <data name="Scheduled" xml:space="preserve">
+    <value>مجدول</value>
+  </data>
   <data name="Send Link" xml:space="preserve">
     <value>إرسال الرابط</value>
   </data>
@@ -291,6 +324,9 @@
   <data name="The {0} field is required." xml:space="preserve">
     <value>حقل {0} مطلوب.</value>
   </data>
+  <data name="This will release your time with Dr. {0} on {1}." xml:space="preserve">
+    <value>سيتم إلغاء حجزك مع د. {0} يوم {1}.</value>
+  </data>
   <data name="Too many failed attempts, please try again later" xml:space="preserve">
     <value>محاولات كثيرة، حاول لاحقًا</value>
   </data>
@@ -308,6 +344,9 @@
   </data>
   <data name="Verify your account" xml:space="preserve">
     <value>أكد حسابك أولًا</value>
+  </data>
+  <data name="View record" xml:space="preserve">
+    <value>عرض السجل</value>
   </data>
   <data name="Welcome Back {0} {1}" xml:space="preserve">
     <value>مرحبًا بعودتك {0} {1}</value>
