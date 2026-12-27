@@ -8,8 +8,13 @@
     };
 }
 <!DOCTYPE html>
-<html lang="en">
-<head>
+@* <html lang="en">*@
+@{
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+}
+<html lang="@culture.TwoLetterISOLanguageName" dir="@(culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+    
+    <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] · ClinicSystem</title>
@@ -36,33 +41,36 @@
     <a class="account" asp-area="Identity" asp-controller="Profile" asp-action="Index" aria-label="My profile">
         <svg><use href="#user"/></svg><span class="text-truncate">@name</span>
     </a>
+    
+        <partial name="_LanguageSwitcher" />
+    
     <form method="post" asp-area="Identity" asp-controller="Account" asp-action="Logout">
-        <button class="btn btn-sm btn-outline-light">Sign out</button>
+        <button class="btn btn-sm btn-outline-light">@L["Sign out"]</button>
     </form>
 </header>
 <aside id="sidebar">
     <nav aria-label="Patient portal">
-        <div class="caption">Patient portal</div>
+            <div class="caption">@L["Patient portal"]</div>
         @foreach (var (key,label,icon) in links)
         {
             <a asp-controller="@key" asp-action="Index" aria-current="@(controller == key ? "page" : null)">
-                <svg aria-hidden="true"><use href="#@icon"/></svg>@label
+                    <svg aria-hidden="true"><use href="#@icon" /></svg>@L[label]
             </a>
         }
-        <div class="caption">Account</div>
-        <a asp-area="Identity" asp-controller="Profile" asp-action="Index"><svg><use href="#user"/></svg>My profile</a>
+        <div class="caption">@L["Account"]</div>
+            <a asp-area="Identity" asp-controller="Profile" asp-action="Index"><svg><use href="#user" /></svg>@L["My profile"]</a>
     </nav>
 </aside>
 <main>
     <div class="workspace">
         <nav aria-label="Breadcrumb" class="trail">
-            <a asp-controller="Home" asp-action="Index">Patient portal</a> / @ViewData["Title"]
+            <a asp-controller="Home" asp-action="Index">@L["Patient portal"]</a> / @ViewData["Title"]
         </nav>
         <div class="heading">
             <h1>@(ViewData["Heading"] ?? ViewData["Title"])</h1>
             @if (controller is "Home" or "Appointments" && ViewContext.RouteData.Values["action"]?.ToString() == "Index")
             {
-                <a class="btn btn-primary" asp-controller="Doctors" asp-action="Index"><svg><use href="#calendar"/></svg> Book appointment</a>
+                    <a class="btn btn-primary" asp-controller="Doctors" asp-action="Index"><svg><use href="#calendar" /></svg> @L["Book appointment"]</a>
             }
         </div>
         @if (TempData["Notice"] is string message)

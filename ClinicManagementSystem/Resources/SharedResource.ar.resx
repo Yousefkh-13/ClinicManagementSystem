@@ -117,6 +117,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Account" xml:space="preserve">
+    <value>الحساب</value>
+  </data>
   <data name="Account created successfully, please verify your account" xml:space="preserve">
     <value>تم إنشاء الحساب، أكد بريدك</value>
   </data>
@@ -125,6 +128,9 @@
   </data>
   <data name="Back to Login" xml:space="preserve">
     <value>العودة لتسجيل الدخول</value>
+  </data>
+  <data name="Book appointment" xml:space="preserve">
+    <value>حجز موعد</value>
   </data>
   <data name="Change Password" xml:space="preserve">
     <value>تغيير كلمة المرور</value>
@@ -137,6 +143,9 @@
   </data>
   <data name="Create Account" xml:space="preserve">
     <value>إنشاء حساب</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>الرئيسية</value>
   </data>
   <data name="Don't have an account?" xml:space="preserve">
     <value>ليس لديك حساب؟</value>
@@ -155,6 +164,9 @@
   </data>
   <data name="Failed to create account, please try again" xml:space="preserve">
     <value>تعذر إنشاء الحساب، حاول مرة أخرى</value>
+  </data>
+  <data name="Find doctors" xml:space="preserve">
+    <value>ابحث عن طبيب</value>
   </data>
   <data name="First Name" xml:space="preserve">
     <value>الاسم الأول</value>
@@ -189,6 +201,15 @@
   <data name="Logout successfully" xml:space="preserve">
     <value>تم تسجيل الخروج</value>
   </data>
+  <data name="Medical records" xml:space="preserve">
+    <value>السجلات الطبية</value>
+  </data>
+  <data name="My appointments" xml:space="preserve">
+    <value>مواعيدي</value>
+  </data>
+  <data name="My profile" xml:space="preserve">
+    <value>ملفي الشخصي</value>
+  </data>
   <data name="OTP" xml:space="preserve">
     <value>كود التحقق</value>
   </data>
@@ -200,6 +221,9 @@
   </data>
   <data name="Passwords do not match." xml:space="preserve">
     <value>كلمتا المرور غير متطابقتين.</value>
+  </data>
+  <data name="Patient portal" xml:space="preserve">
+    <value>بوابة المريض</value>
   </data>
   <data name="Please enter a valid email address." xml:space="preserve">
     <value>من فضلك أدخل بريدًا إلكترونيًا صحيحًا.</value>
@@ -230,6 +254,12 @@
   </data>
   <data name="Set New Password" xml:space="preserve">
     <value>كلمة مرور جديدة</value>
+  </data>
+  <data name="Sign out" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="Specialties" xml:space="preserve">
+    <value>التخصصات</value>
   </data>
   <data name="The {0} field is required." xml:space="preserve">
     <value>حقل {0} مطلوب.</value>
