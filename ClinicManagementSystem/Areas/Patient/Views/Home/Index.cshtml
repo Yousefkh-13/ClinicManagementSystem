@@ -27,20 +27,19 @@
                 <p class="my-2">@next.Specialty</p>
                 <svg><use href="#calendar" /></svg> 
                 
-                @next.Date.ToString("dddd, dd MMMM yyyy · h:mm tt"), 
-                System.Globalization.CultureInfo.CurrentUICulture.Name == "ar" ? 
-                new System.Globalization.CultureInfo("ar-EG") : 
-                System.Globalization.CultureInfo.CurrentCulture)
-
+                @next.Date.ToString("dddd, dd MMMM yyyy · h:mm tt",
+                    System.Globalization.CultureInfo.CurrentUICulture.Name == "ar"
+                        ? new System.Globalization.CultureInfo("ar-EG")
+                        : System.Globalization.CultureInfo.CurrentCulture)
             </div>
-            <a class="btn btn-light" asp-controller="Appointments" asp-action="Index">@L["Manage appointment →"]</a>
+            <a class="btn btn-light" asp-controller="Appointments" asp-action="Index">@L["Manage appointment"]</a>
         </div>
     }
     else
     {
         <div class="lineup">
             <div><h2>@L["No upcoming appointments"]</h2><p class="mb-0 mt-2">@L["Compare doctors, working hours and consultation fees."]</p></div>
-            <a class="btn btn-light" asp-controller="Doctors" asp-action="Index">@L["Find a doctor →"]</a>
+            <a class="btn btn-light" asp-controller="Doctors" asp-action="Index">@L["Find a doctor"]</a>
         </div>
     }
 </section>

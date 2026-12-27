@@ -16,12 +16,12 @@
     <nav class="lineup" aria-label="Appointment pages">
         @if (Model.Page > 1)
         {
-            <a asp-action="Index" asp-route-tab="@Model.Tab" asp-route-page="@(Model.Page - 1)">@L["← Previous"]</a>
+            <a asp-action="Index" asp-route-tab="@Model.Tab" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
         }
         <span>@L["Page {0} of {1}", Model.Page, Model.Pages]</span>
         @if (Model.Page < Model.Pages)
         {
-            <a asp-action="Index" asp-route-tab="@Model.Tab" asp-route-page="@(Model.Page + 1)">@L["Next →"]</a>
+            <a asp-action="Index" asp-route-tab="@Model.Tab" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
         }
     </nav>
 }
