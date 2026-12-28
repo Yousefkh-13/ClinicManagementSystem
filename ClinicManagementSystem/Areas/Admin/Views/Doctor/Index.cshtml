@@ -1,5 +1,7 @@
 ﻿@model IEnumerable<Doctor>
-
+@{
+    ViewData["Title"] = L["Doctors"].Value;
+}
 
 <div class="container-fluid px-4">
     @if (TempData["Success"] != null)
@@ -11,27 +13,27 @@
     }
 
     <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
-        <h1 class="h3 m-0">Doctors</h1>
+        <h1 class="h3 m-0">@L["Doctors"]</h1>
         <a asp-area="Admin" asp-controller="Doctor" asp-action="Create" class="btn btn-primary btn-sm">
-            <i class="fas fa-plus me-1"></i> Create Doctor
+            <i class="fas fa-plus me-1"></i> @L["Create Doctor"]
         </a>
     </div>
 
     <div class="card mb-4">
         <div class="card-header">
             <i class="fas fa-user-md me-1"></i>
-            <span>All Doctors</span>
+            <span>@L["All Doctors"]</span>
         </div>
         <div class="card-body">
             <table id="datatablesSimple" class="table table-bordered table-striped align-middle">
                 <thead>
                     <tr>
-                        <th>Id</th>
-                        <th>Name</th>
-                        <th>Specialty</th>
-                        <th>Email</th>
-                        <th>Status</th>
-                        <th>Actions</th>
+                        <th>@L["Id"]</th>
+                        <th>@L["Name"]</th>
+                        <th>@L["Specialty"]</th>
+                        <th>@L["Email"]</th>
+                        <th>@L["Status"]</th>
+                        <th>@L["Actions"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -51,18 +53,19 @@
                             <td>
                                 @if (item.IsDeleted)
                                 {
-                                    <span class="badge bg-danger text-white">Deleted</span>
+                                    <span class="badge bg-danger text-white">@L["Deleted"]</span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-success text-white">Active</span>
+                                    <span class="badge bg-success text-white">@L["Active"]</span>
                                 }
                             </td>
                             <td class="text-nowrap">
-                                <a asp-area="Admin" asp-controller="Doctor" asp-action="Update" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Update</a>
+                                <a asp-area="Admin" asp-controller="Doctor" asp-action="Update" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">@L["Update"]</a>
                                 <form method="post" asp-area="Admin" asp-controller="Doctor" asp-action="Delete" asp-route-id="@item.Id" class="d-inline"
-                                      onsubmit="return confirm('Are you sure you want to delete this doctor?');">
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                      data-confirm="@L["Are you sure you want to delete this doctor?"]"
+                                      onsubmit="return confirm(this.dataset.confirm);">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">@L["Delete"]</button>
                                 </form>
                             </td>
                         </tr>
