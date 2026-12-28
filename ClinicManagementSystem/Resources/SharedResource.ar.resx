@@ -294,6 +294,9 @@
   <data name="Diagnosis" xml:space="preserve">
     <value>التشخيص</value>
   </data>
+  <data name="Doctor Details" xml:space="preserve">
+    <value>بيانات الطبيب</value>
+  </data>
   <data name="Doctor notes" xml:space="preserve">
     <value>ملاحظات الطبيب</value>
   </data>
@@ -327,6 +330,9 @@
   <data name="Enter an Egyptian mobile number, e.g. 01012345678 or +201012345678." xml:space="preserve">
     <value>أدخل رقم موبايل مصري، مثل 01012345678.</value>
   </data>
+  <data name="Enter email" xml:space="preserve">
+    <value>أدخل البريد الإلكتروني</value>
+  </data>
   <data name="Enter first name" xml:space="preserve">
     <value>أدخل الاسم الأول</value>
   </data>
@@ -335,6 +341,9 @@
   </data>
   <data name="Enter national ID" xml:space="preserve">
     <value>أدخل الرقم القومي</value>
+  </data>
+  <data name="Enter password" xml:space="preserve">
+    <value>أدخل كلمة المرور</value>
   </data>
   <data name="Enter phone number" xml:space="preserve">
     <value>أدخل رقم الموبايل</value>
@@ -549,6 +558,9 @@
   <data name="Reset" xml:space="preserve">
     <value>إعادة ضبط</value>
   </data>
+  <data name="Save Doctor" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
   <data name="Save Patient" xml:space="preserve">
     <value>حفظ</value>
   </data>
@@ -569,6 +581,9 @@
   </data>
   <data name="Select gender" xml:space="preserve">
     <value>اختر النوع</value>
+  </data>
+  <data name="Select Specialty" xml:space="preserve">
+    <value>اختر التخصص</value>
   </data>
   <data name="Selected time" xml:space="preserve">
     <value>الموعد المختار</value>
@@ -629,6 +644,9 @@
   </data>
   <data name="Update" xml:space="preserve">
     <value>تعديل</value>
+  </data>
+  <data name="Update Doctor" xml:space="preserve">
+    <value>تعديل الطبيب</value>
   </data>
   <data name="Update Patient" xml:space="preserve">
     <value>تعديل مريض</value>

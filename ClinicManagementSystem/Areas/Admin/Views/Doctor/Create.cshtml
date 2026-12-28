@@ -1,16 +1,19 @@
 ﻿@model CreateDoctorVM
+@{
+    ViewData["Title"] = L["Create Doctor"].Value;
+}
 <div class="container-fluid px-4">
     <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
-        <h1 class="h3 m-0">Create Doctor</h1>
+        <h1 class="h3 m-0">@L["Create Doctor"]</h1>
         <a asp-area="Admin" asp-controller="Doctor" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-            <i class="fas fa-arrow-left me-1"></i> Back to List
+            <i class="fas fa-arrow-left me-1"></i> @L["Back to List"]
         </a>
     </div>
 
     <div class="card mb-4">
         <div class="card-header">
             <i class="fas fa-user-md me-1"></i>
-            <span>Doctor Details</span>
+            <span>@L["Doctor Details"]</span>
         </div>
         <div class="card-body">
             <form method="post">
@@ -18,43 +21,43 @@
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label asp-for="FirstName" class="form-label">First Name</label>
-                        <input class="form-control" asp-for="FirstName" placeholder="Enter first name" />
+                        <label asp-for="FirstName" class="form-label">@L["First Name"]</label>
+                        <input class="form-control" asp-for="FirstName" placeholder="@L["Enter first name"]" />
                         <span asp-validation-for="FirstName" class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="LastName" class="form-label">Last Name</label>
-                        <input class="form-control" asp-for="LastName" placeholder="Enter last name" />
+                        <label asp-for="LastName" class="form-label">@L["Last Name"]</label>
+                        <input class="form-control" asp-for="LastName" placeholder="@L["Enter last name"]" />
                         <span asp-validation-for="LastName" class="text-danger small"></span>
                     </div>
                 </div>
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label asp-for="Email" class="form-label">Email</label>
-                        <input class="form-control" asp-for="Email" placeholder="doctor@example.com" />
+                        <label asp-for="Email" class="form-label">@L["Email"]</label>
+                        <input class="form-control" asp-for="Email" placeholder="@L["Enter email"]" />
                         <span asp-validation-for="Email" class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Password" class="form-label">Password</label>
-                        <input class="form-control" asp-for="Password" type="password" placeholder="Enter password" />
+                        <label asp-for="Password" class="form-label">@L["Password"]</label>
+                        <input class="form-control" asp-for="Password" type="password" placeholder="@L["Enter password"]" />
                         <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
                 </div>
 
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
-                        <label asp-for="WorkingHours" class="form-label">Working Hours</label>
-                        <input class="form-control" asp-for="WorkingHours" placeholder="e.g. Sun - Thu, 10 AM - 4 PM" />
+                        <label asp-for="WorkingHours" class="form-label">@L["Working hours"]</label>
+                        <input class="form-control" asp-for="WorkingHours" placeholder="Sunday-Thursday, 09:00-17:00" />
                         <span asp-validation-for="WorkingHours" class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="SpecialtyId" class="form-label">Specialty</label>
+                        <label asp-for="SpecialtyId" class="form-label">@L["Specialty"]</label>
                         <select class="form-select" asp-for="SpecialtyId">
-                            <option value="">-- Select Specialty --</option>
+                            <option value="">-- @L["Select Specialty"] --</option>
                             @if (Model.specialties is not null)
                             {
                                 @foreach (var item in Model.specialties)
@@ -69,10 +72,10 @@
 
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary btn-sm px-3">
-                        <i class="fas fa-check me-1"></i> Save Doctor
+                        <i class="fas fa-check me-1"></i> @L["Save Doctor"]
                     </button>
                     <a asp-area="Admin" asp-controller="Doctor" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-                        Cancel
+                        @L["Cancel"]
                     </a>
                 </div>
             </form>
