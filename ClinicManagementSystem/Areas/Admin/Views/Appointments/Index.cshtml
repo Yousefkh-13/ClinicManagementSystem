@@ -6,7 +6,7 @@
 
 <div class="container-fluid px-4">
     <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
-        <h2 class="mb-0">Appointments</h2>
+        <h2 class="mb-0">@L["Appointments"]</h2>
         <a asp-action="Create" class="btn btn-primary">
             <i class="fas fa-plus me-1"></i> @L["New Appointment"]
         </a>
@@ -68,7 +68,7 @@
                                     <td>
                                         @if (item.IsPaid)
                                         {
-                                            <span class="badge bg-success">Paid</span>
+                                            <span class="badge bg-success">@L["Paid"]</span>
                                         }
                                         else
                                         {
@@ -90,7 +90,7 @@
                                             @L["Edit"]
                                         </a>
                                         <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
-                                              onsubmit="return confirm('Are you sure you want to delete/cancel this appointment?');">
+                                              data-confirm="@L["Delete this appointment?"]" onsubmit="return confirm(this.dataset.confirm);">
                                             @Html.AntiForgeryToken()
                                             <button type="submit" class="btn btn-sm btn-danger">@L["Delete"]</button>
                                         </form>

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using ClinicManagementSystem.Resources;
 using Microsoft.Extensions.Localization;
 
 namespace ClinicManagementSystem.Areas.Admin.Controllers;
@@ -10,12 +10,12 @@ public class AppointmentsController : Controller
     private readonly IRepository<Appointment> _appointmentRepository;
     private readonly IRepository<Patient> _patientRepository;
     private readonly IRepository<Doctor> _doctorRepository;
-    private readonly IStringLocalizer<AppointmentsController> _localizer;
+    private readonly IStringLocalizer<SharedResource> _localizer;
     public AppointmentsController(
         IRepository<Appointment> appointmentRepository,
         IRepository<Patient> patientRepository,
         IRepository<Doctor> doctorRepository,
-        IStringLocalizer<AppointmentsController> localizer)
+        IStringLocalizer<SharedResource> localizer)
     {
         _appointmentRepository = appointmentRepository;
         _patientRepository = patientRepository;
@@ -74,7 +74,7 @@ public class AppointmentsController : Controller
         var created = await _appointmentRepository.CreateAsync(appointment, ct);
         if (!created)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not save the appointment.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Could not save the appointment."].Value;
             await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId, appointment.AppointmentStatus, ct);
             return View(appointment);
         }
@@ -82,12 +82,12 @@ public class AppointmentsController : Controller
         var savedRows = await _appointmentRepository.CommitAsync(ct);
         if (savedRows <= 0)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not commit the appointment to the database.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Could not commit the appointment to the database."].Value;
             await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId, appointment.AppointmentStatus, ct);
             return View(appointment);
         }
 
-        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Appointment created successfully";
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Appointment created successfully"].Value;
         return RedirectToAction(nameof(Index));
     }
 
@@ -143,7 +143,7 @@ public class AppointmentsController : Controller
         var updated = _appointmentRepository.Update(existing);
         if (!updated)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not update the appointment.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Could not update the appointment."].Value;
             await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId, appointment.AppointmentStatus, ct);
             return View(appointment);
         }
@@ -151,12 +151,13 @@ public class AppointmentsController : Controller
         var savedRows = await _appointmentRepository.CommitAsync(ct);
         if (savedRows <= 0)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not save appointment changes.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Could not save appointment changes."].Value;
             await LoadSelectListsAsync(appointment.PatientId, appointment.DoctorId, appointment.AppointmentStatus, ct);
             return View(appointment);
         }
 
-        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Appointment updated successfully";
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Appointment updated successfully"].Value;
+
         return RedirectToAction(nameof(Index));
     }
 
@@ -204,19 +205,19 @@ public class AppointmentsController : Controller
     {
         if (appointment.AppointmentDate < DateTime.Now.AddMinutes(-5) && appointment.AppointmentStatus == "Scheduled")
         {
-            ModelState.AddModelError(nameof(Appointment.AppointmentDate), "Appointment date cannot be in the past.");
+            ModelState.AddModelError(nameof(Appointment.AppointmentDate), _localizer["Appointment date cannot be in the past."]);
         }
 
         var patientExists = await _patientRepository.Get(p => p.Id == appointment.PatientId, tracked: false).AnyAsync(ct);
         if (!patientExists)
         {
-            ModelState.AddModelError(nameof(Appointment.PatientId), "Selected patient does not exist.");
+            ModelState.AddModelError(nameof(Appointment.PatientId), _localizer["Selected patient does not exist."]);
         }
 
         var doctorExists = await _doctorRepository.Get(d => d.Id == appointment.DoctorId, tracked: false).AnyAsync(ct);
         if (!doctorExists)
         {
-            ModelState.AddModelError(nameof(Appointment.DoctorId), "Selected active doctor does not exist.");
+            ModelState.AddModelError(nameof(Appointment.DoctorId), _localizer["Selected active doctor does not exist."]);
         }
 
         if (appointment.AppointmentStatus != "Cancelled")
@@ -231,7 +232,7 @@ public class AppointmentsController : Controller
 
             if (hasConflict)
             {
-                ModelState.AddModelError(nameof(Appointment.AppointmentDate), "This doctor already has an appointment at this exact time.");
+                ModelState.AddModelError(nameof(Appointment.AppointmentDate), _localizer["This doctor already has an appointment at this exact time."]);
             }
         }
     }

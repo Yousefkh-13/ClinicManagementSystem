@@ -180,11 +180,26 @@
   <data name="Appointment cancelled." xml:space="preserve">
     <value>تم إلغاء الموعد.</value>
   </data>
+  <data name="Appointment created successfully" xml:space="preserve">
+    <value>تمت إضافة الموعد</value>
+  </data>
   <data name="Appointment Date &amp; Time" xml:space="preserve">
     <value>تاريخ ووقت الموعد</value>
   </data>
   <data name="Appointment date and time" xml:space="preserve">
     <value>تاريخ و وقت الموعد</value>
+  </data>
+  <data name="Appointment date cannot be in the past." xml:space="preserve">
+    <value>لا يمكن أن يكون تاريخ الموعد في الماضي.</value>
+  </data>
+  <data name="Appointment deleted successfully" xml:space="preserve">
+    <value>تم حذف الموعد</value>
+  </data>
+  <data name="Appointment has a medical record, so its status was set to Cancelled instead of deleting." xml:space="preserve">
+    <value>الموعد له سجل طبي، لذلك تم تغيير حالته إلى "ملغي" بدلاً من حذفه.</value>
+  </data>
+  <data name="Appointment updated successfully" xml:space="preserve">
+    <value>تم تعديل الموعد</value>
   </data>
   <data name="Appointments" xml:space="preserve">
     <value>المواعيد</value>
@@ -276,17 +291,32 @@
   <data name="Contact reception to confirm working hours." xml:space="preserve">
     <value>تواصل مع الاستقبال لتأكيد مواعيد العمل.</value>
   </data>
+  <data name="Could not commit the appointment to the database." xml:space="preserve">
+    <value>تعذر حفظ الموعد في قاعدة البيانات.</value>
+  </data>
   <data name="Could not create the patient." xml:space="preserve">
     <value>تعذر إضافة المريض.</value>
+  </data>
+  <data name="Could not delete the appointment." xml:space="preserve">
+    <value>تعذر حذف الموعد.</value>
   </data>
   <data name="Could not delete the patient." xml:space="preserve">
     <value>تعذر حذف المريض.</value>
   </data>
+  <data name="Could not save appointment changes." xml:space="preserve">
+    <value>تعذر حفظ تعديلات الموعد.</value>
+  </data>
   <data name="Could not save patient changes to the database." xml:space="preserve">
     <value>تعذر حفظ التعديلات.</value>
   </data>
+  <data name="Could not save the appointment." xml:space="preserve">
+    <value>تعذر حفظ الموعد.</value>
+  </data>
   <data name="Could not save the patient to the database." xml:space="preserve">
     <value>تعذر حفظ المريض.</value>
+  </data>
+  <data name="Could not update the appointment." xml:space="preserve">
+    <value>تعذر تعديل الموعد.</value>
   </data>
   <data name="Could not update the patient." xml:space="preserve">
     <value>تعذر تعديل المريض.</value>
@@ -690,6 +720,12 @@
   <data name="Select Specialty" xml:space="preserve">
     <value>اختر التخصص</value>
   </data>
+  <data name="Selected active doctor does not exist." xml:space="preserve">
+    <value>الطبيب المختار غير موجود أو غير نشط.</value>
+  </data>
+  <data name="Selected patient does not exist." xml:space="preserve">
+    <value>المريض المختار غير موجود.</value>
+  </data>
   <data name="Selected time" xml:space="preserve">
     <value>الموعد المختار</value>
   </data>
@@ -744,6 +780,9 @@
   <data name="This doctor account is already activated." xml:space="preserve">
     <value>حساب الطبيب مفعل بالفعل.</value>
   </data>
+  <data name="This doctor already has an appointment at this exact time." xml:space="preserve">
+    <value>الطبيب لديه موعد آخر في نفس الوقت.</value>
+  </data>
   <data name="This National ID is already registered." xml:space="preserve">
     <value>الرقم القومي مسجل بالفعل.</value>
   </data>
@@ -758,6 +797,9 @@
   </data>
   <data name="Too many failed attempts, please try again later" xml:space="preserve">
     <value>محاولات كثيرة، حاول لاحقًا</value>
+  </data>
+  <data name="Unable to delete the appointment." xml:space="preserve">
+    <value>لا يمكن حذف الموعد.</value>
   </data>
   <data name="Unable to delete this patient because they have related records." xml:space="preserve">
     <value>لا يمكن حذف المريض لوجود سجلات مرتبطة به.</value>

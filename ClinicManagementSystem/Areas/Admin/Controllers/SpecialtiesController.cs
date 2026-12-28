@@ -55,7 +55,7 @@ public class SpecialtiesController : Controller
             return BadRequest();
 
         await _repository.CommitAsync(ct);
-        TempData["Success"] = _localizer["Specialty created successfully."].Value;
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Specialty created successfully."].Value;
         return RedirectToAction(nameof(Index));
     }
 
@@ -101,7 +101,7 @@ public class SpecialtiesController : Controller
         specialtyInDb.IsActive = specialty.IsActive;
 
         await _repository.CommitAsync(ct);
-        TempData["Success"] = _localizer["Specialty updated successfully."].Value;
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Specialty updated successfully."].Value;
         return RedirectToAction(nameof(Index));
     }
 
@@ -118,7 +118,7 @@ public class SpecialtiesController : Controller
 
         await _repository.CommitAsync(ct);
 
-        TempData["Success"] = _localizer["Specialty status updated successfully."].Value;
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Specialty status updated successfully."].Value;
 
         return RedirectToAction(nameof(Index));
     }
