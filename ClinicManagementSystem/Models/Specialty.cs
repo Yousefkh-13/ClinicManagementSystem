@@ -5,13 +5,16 @@
         public int Id { get; set; }
 
 
-        [Required, MaxLength(100)]
+        [Required(ErrorMessage = "The {0} field is required."), MaxLength(100)]
+        [Display(Name = "Name")]
         public string Name { get; set; } = string.Empty;
 
-        
-        [Column(TypeName = "decimal(18,2)]")]
+
+        [Required(ErrorMessage = "The {0} field is required.")]
+        [Display(Name = "Checkup Price")]
         public decimal CheckupPrice { get; set; }
         
+        [Display(Name = "Is Active")]
         public bool IsActive { get; set; } = true;
 
         // Navigation property

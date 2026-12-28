@@ -24,6 +24,7 @@ namespace ClinicManagementSystem.ViewModels
         [Display(Name = "Working hours")]
         public string? WorkingHours { get; set; }
 
+        [Required(ErrorMessage = "The {0} field is required.")]
         [Display(Name = "Specialty")]
         public int SpecialtyId { get; set; }
 

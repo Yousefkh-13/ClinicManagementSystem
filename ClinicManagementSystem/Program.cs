@@ -4,6 +4,7 @@ using ClinicManagementSystem.Helpers;
 using ClinicManagementSystem.Repositories;
 using ClinicManagementSystem.Resources;
 using ClinicManagementSystem.Servies;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagementSystem
 {
@@ -24,6 +25,16 @@ namespace ClinicManagementSystem
                     options.DataAnnotationLocalizerProvider = (type, factory) =>
                         factory.Create(typeof(SharedResource)));
 
+            // Configure model binding error messages for localization
+            builder.Services.AddOptions<MvcOptions>()
+                .Configure<IStringLocalizerFactory>((options, factory) =>
+                {
+                    var localizer = factory.Create(typeof(SharedResource));
+                    options.ModelBindingMessageProvider.SetValueMustNotBeNullAccessor(
+                        _ => localizer["This field is required."].Value);
+                    options.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor(
+                        (value, name) => localizer["The value '{0}' is not valid for {1}.", value, name].Value);
+                });
 
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");

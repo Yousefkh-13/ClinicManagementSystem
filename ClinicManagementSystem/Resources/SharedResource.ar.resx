@@ -243,6 +243,9 @@
   <data name="Appointment Information" xml:space="preserve">
     <value>بيانات الموعد</value>
   </data>
+  <data name="Appointment Status" xml:space="preserve">
+    <value>حالة الموعد</value>
+  </data>
   <data name="Appointment status updated successfully." xml:space="preserve">
     <value>تم تحديث حالة الموعد.</value>
   </data>
@@ -663,6 +666,9 @@
   <data name="Invalid User Name or Email" xml:space="preserve">
     <value>اسم المستخدم أو البريد غير صحيح</value>
   </data>
+  <data name="Is Active" xml:space="preserve">
+    <value>نشط</value>
+  </data>
   <data name="Is Paid" xml:space="preserve">
     <value>تم الدفع</value>
   </data>
@@ -1035,6 +1041,9 @@
   <data name="The booking changed while you were submitting. Check your appointments and retry." xml:space="preserve">
     <value>حدث تغيير أثناء الحجز، راجع مواعيدك وحاول مجددًا.</value>
   </data>
+  <data name="The value '{0}' is not valid for {1}." xml:space="preserve">
+    <value>القيمة '{0}' غير صحيحة في خانة {1}.</value>
+  </data>
   <data name="The {0} field is required." xml:space="preserve">
     <value>حقل {0} مطلوب.</value>
   </data>
@@ -1049,6 +1058,9 @@
   </data>
   <data name="This doctor already has an appointment at this exact time." xml:space="preserve">
     <value>الطبيب لديه موعد آخر في نفس الوقت.</value>
+  </data>
+  <data name="This field is required." xml:space="preserve">
+    <value>هذا الحقل مطلوب.</value>
   </data>
   <data name="This National ID is already registered." xml:space="preserve">
     <value>الرقم القومي مسجل بالفعل.</value>
