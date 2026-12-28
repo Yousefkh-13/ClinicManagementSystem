@@ -180,6 +180,9 @@
   <data name="Already have an account?" xml:space="preserve">
     <value>لديك حساب بالفعل؟</value>
   </data>
+  <data name="An error occurred while changing the password." xml:space="preserve">
+    <value>حدث خطأ أثناء تغيير كلمة المرور.</value>
+  </data>
   <data name="An unexpected error occurred while creating the doctor." xml:space="preserve">
     <value>حدث خطأ أثناء إضافة الطبيب.</value>
   </data>
@@ -564,6 +567,9 @@
   <data name="Enter your email address and we will send you a verification code (OTP) to reset your password." xml:space="preserve">
     <value>أدخل بريدك وسنرسل لك كود تحقق لإعادة تعيين كلمة المرور.</value>
   </data>
+  <data name="entries per page" xml:space="preserve">
+    <value>صف في الصفحة</value>
+  </data>
   <data name="Failed to assign Doctor role." xml:space="preserve">
     <value>تعذر تعيين صلاحية الطبيب.</value>
   </data>
@@ -720,6 +726,9 @@
   <data name="No doctors match your search." xml:space="preserve">
     <value>لا يوجد أطباء مطابقون لبحثك.</value>
   </data>
+  <data name="No entries found" xml:space="preserve">
+    <value>لا توجد بيانات</value>
+  </data>
   <data name="No notes" xml:space="preserve">
     <value>لا توجد ملاحظات</value>
   </data>
@@ -728,6 +737,9 @@
   </data>
   <data name="No records yet" xml:space="preserve">
     <value>لا توجد سجلات بعد</value>
+  </data>
+  <data name="No results match your search query" xml:space="preserve">
+    <value>لا توجد نتائج مطابقة</value>
   </data>
   <data name="No specialties are available right now." xml:space="preserve">
     <value>لا توجد تخصصات متاحة الآن.</value>
@@ -894,6 +906,9 @@
   <data name="Search Patients" xml:space="preserve">
     <value>البحث عن مريض</value>
   </data>
+  <data name="Search..." xml:space="preserve">
+    <value>بحث...</value>
+  </data>
   <data name="Select Appointment" xml:space="preserve">
     <value>اختر الموعد</value>
   </data>
@@ -935,6 +950,9 @@
   </data>
   <data name="Show" xml:space="preserve">
     <value>عرض</value>
+  </data>
+  <data name="Showing {start} to {end} of {rows} entries" xml:space="preserve">
+    <value>عرض {start} إلى {end} من {rows}</value>
   </data>
   <data name="Sign in" xml:space="preserve">
     <value>دخول</value>

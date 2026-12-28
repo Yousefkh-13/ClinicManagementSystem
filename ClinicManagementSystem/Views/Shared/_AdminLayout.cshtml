@@ -136,7 +136,18 @@
     <script src="~/assets/demo/chart-area-demo.js"></script>
     <script src="~/assets/demo/chart-bar-demo.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-    <script src="~/js/Admin/datatables-simple-demo.js"></script>
+    
+    <script>
+    window.tableLabels = @Json.Serialize(new {
+        placeholder = L["Search..."].Value,
+        perPage = L["entries per page"].Value,
+        noRows = L["No entries found"].Value,
+        noResults = L["No results match your search query"].Value,
+        info = L["Showing {start} to {end} of {rows} entries"].Value
+    });
+    </script>
+    <script src="~/js/Admin/datatables-simple-demo.js" asp-append-version="true"></script>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
     <partial name="_NotificationPartial" />
