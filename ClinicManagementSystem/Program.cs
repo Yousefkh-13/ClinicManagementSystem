@@ -56,7 +56,11 @@ namespace ClinicManagementSystem
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.SignIn.RequireConfirmedEmail = true;
             })
+
             .AddEntityFrameworkStores<ApplicationDbContext>()
+
+            .AddErrorDescriber<LocalizedIdentityErrorDescriber>()
+
             .AddDefaultTokenProviders();
 
             builder.Services.AddTransient<IEmailSender, EmailSender>();
