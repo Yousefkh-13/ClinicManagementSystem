@@ -38,7 +38,4 @@ namespace ClinicManagementSystem.Helpers
             Error(nameof(InvalidToken), "Invalid token.");
 
     }
-    {
-
-    }
 }

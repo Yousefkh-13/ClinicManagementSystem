@@ -120,6 +120,12 @@
   <data name="14 digits" xml:space="preserve">
     <value>14 رقم</value>
   </data>
+  <data name="403 - Forbidden" xml:space="preserve">
+    <value>403 - ممنوع</value>
+  </data>
+  <data name="Access Denied" xml:space="preserve">
+    <value>غير مسموح بالدخول</value>
+  </data>
   <data name="Account" xml:space="preserve">
     <value>الحساب</value>
   </data>
@@ -257,6 +263,9 @@
   </data>
   <data name="Back to doctors" xml:space="preserve">
     <value>العودة للأطباء</value>
+  </data>
+  <data name="Back to Home" xml:space="preserve">
+    <value>الرجوع للرئيسية</value>
   </data>
   <data name="Back to List" xml:space="preserve">
     <value>العودة للقايمة</value>
@@ -615,6 +624,9 @@
   <data name="Has Record" xml:space="preserve">
     <value>له سجل</value>
   </data>
+  <data name="Home" xml:space="preserve">
+    <value>الرئيسية</value>
+  </data>
   <data name="Id" xml:space="preserve">
     <value>الرقم</value>
   </data>
@@ -858,6 +870,9 @@
   <data name="Print record" xml:space="preserve">
     <value>طباعة السجل</value>
   </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>الخصوصية</value>
+  </data>
   <data name="Profile" xml:space="preserve">
     <value>الملف الشخصي</value>
   </data>
@@ -1044,6 +1059,9 @@
   <data name="Too many failed attempts, please try again later" xml:space="preserve">
     <value>محاولات كثيرة، حاول لاحقًا</value>
   </data>
+  <data name="Try Again" xml:space="preserve">
+    <value>حاول مرة أخرى</value>
+  </data>
   <data name="Unable to delete the appointment." xml:space="preserve">
     <value>لا يمكن حذف الموعد.</value>
   </data>
@@ -1136,6 +1154,9 @@
   </data>
   <data name="You already have an appointment with this doctor on that day. Choose another day or cancel your existing booking first." xml:space="preserve">
     <value>لديك موعد مع هذا الطبيب في نفس اليوم.</value>
+  </data>
+  <data name="You do not have the required permissions to access this page or perform this action." xml:space="preserve">
+    <value>ليس لديك صلاحية لفتح هذه الصفحة أو تنفيذ هذا الإجراء.</value>
   </data>
   <data name="Your appointment is confirmed." xml:space="preserve">
     <value>تم تأكيد موعدك.</value>
