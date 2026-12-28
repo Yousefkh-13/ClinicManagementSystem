@@ -126,6 +126,9 @@
   <data name="Account created successfully, please verify your account" xml:space="preserve">
     <value>تم إنشاء الحساب، أكد بريدك</value>
   </data>
+  <data name="Administration Section" xml:space="preserve">
+    <value>قسم الإدارة</value>
+  </data>
   <data name="Age" xml:space="preserve">
     <value>السن</value>
   </data>
@@ -237,6 +240,9 @@
   <data name="Doctor or specialty" xml:space="preserve">
     <value>طبيب أو تخصص</value>
   </data>
+  <data name="Doctors" xml:space="preserve">
+    <value>الأطباء</value>
+  </data>
   <data name="Don't have an account?" xml:space="preserve">
     <value>ليس لديك حساب؟</value>
   </data>
@@ -311,6 +317,9 @@
   </data>
   <data name="Login" xml:space="preserve">
     <value>تسجيل الدخول</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>تسجيل الخروج</value>
   </data>
   <data name="Logout successfully" xml:space="preserve">
     <value>تم تسجيل الخروج</value>
@@ -396,6 +405,9 @@
   <data name="Patient portal" xml:space="preserve">
     <value>بوابة المريض</value>
   </data>
+  <data name="Patients" xml:space="preserve">
+    <value>المرضى</value>
+  </data>
   <data name="Please enter a valid email address." xml:space="preserve">
     <value>من فضلك أدخل بريدًا إلكترونيًا صحيحًا.</value>
   </data>
@@ -410,6 +422,9 @@
   </data>
   <data name="Print record" xml:space="preserve">
     <value>طباعة السجل</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>الملف الشخصي</value>
   </data>
   <data name="Quick actions" xml:space="preserve">
     <value>إجراءات سريعة</value>
@@ -455,6 +470,9 @@
   </data>
   <data name="Set New Password" xml:space="preserve">
     <value>كلمة مرور جديدة</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>دخول</value>
   </data>
   <data name="Sign out" xml:space="preserve">
     <value>تسجيل الخروج</value>
