@@ -141,6 +141,12 @@
   <data name="Appointment #{0}" xml:space="preserve">
     <value>موعد رقم {0}</value>
   </data>
+  <data name="Appointment cancelled." xml:space="preserve">
+    <value>تم إلغاء الموعد.</value>
+  </data>
+  <data name="Appointment date and time" xml:space="preserve">
+    <value>تاريخ و وقت الموعد</value>
+  </data>
   <data name="Back to doctors" xml:space="preserve">
     <value>العودة للأطباء</value>
   </data>
@@ -179,6 +185,9 @@
   </data>
   <data name="Choose a date and time" xml:space="preserve">
     <value>اختر التاريخ والوقت</value>
+  </data>
+  <data name="Choose a future time in whole minutes." xml:space="preserve">
+    <value>اختر وقتًا في المستقبل.</value>
   </data>
   <data name="Choose a time within {0}, before closing." xml:space="preserve">
     <value>اختر وقتًا خلال {0} قبل الإغلاق.</value>
@@ -242,6 +251,12 @@
   </data>
   <data name="Email or Username" xml:space="preserve">
     <value>البريد الإلكتروني أو اسم المستخدم</value>
+  </data>
+  <data name="Enter an Egyptian mobile number, e.g. 01012345678 or +201012345678." xml:space="preserve">
+    <value>أدخل رقم موبايل مصري، مثل 01012345678.</value>
+  </data>
+  <data name="Enter the 14 digits of your national ID." xml:space="preserve">
+    <value>أدخل الرقم القومي من 14 رقم.</value>
   </data>
   <data name="Enter your email address and we will send you a verification code (OTP) to reset your password." xml:space="preserve">
     <value>أدخل بريدك وسنرسل لك كود تحقق لإعادة تعيين كلمة المرور.</value>
@@ -354,6 +369,9 @@
   <data name="Online booking is unavailable." xml:space="preserve">
     <value>الحجز الأونلاين غير متاح، تواصل مع الاستقبال.</value>
   </data>
+  <data name="Online booking is unavailable. Contact reception to confirm working hours." xml:space="preserve">
+    <value>الحجز الأونلاين غير متاح، تواصل مع الاستقبال.</value>
+  </data>
   <data name="OTP" xml:space="preserve">
     <value>كود التحقق</value>
   </data>
@@ -450,8 +468,14 @@
   <data name="Symptoms" xml:space="preserve">
     <value>الأعراض</value>
   </data>
+  <data name="The booking changed while you were submitting. Check your appointments and retry." xml:space="preserve">
+    <value>حدث تغيير أثناء الحجز، راجع مواعيدك وحاول مجددًا.</value>
+  </data>
   <data name="The {0} field is required." xml:space="preserve">
     <value>حقل {0} مطلوب.</value>
+  </data>
+  <data name="This time is unavailable for you or the doctor. Choose another time." xml:space="preserve">
+    <value>هذا الوقت غير متاح، اختر وقتًا آخر.</value>
   </data>
   <data name="This will release your time with Dr. {0} on {1}." xml:space="preserve">
     <value>سيتم إلغاء حجزك مع د. {0} يوم {1}.</value>
@@ -480,6 +504,18 @@
   <data name="View record" xml:space="preserve">
     <value>عرض السجل</value>
   </data>
+  <data name="We couldn't cancel your appointment. Please try again." xml:space="preserve">
+    <value>تعذر إلغاء الموعد، حاول مرة أخرى.</value>
+  </data>
+  <data name="We couldn't complete your booking. Check your details or contact reception." xml:space="preserve">
+    <value>تعذر إتمام الحجز، راجع بياناتك أو تواصل مع الاستقبال.</value>
+  </data>
+  <data name="We couldn't confirm cancellation. Check the appointment status before retrying." xml:space="preserve">
+    <value>تعذر تأكيد الإلغاء، راجع حالة الموعد.</value>
+  </data>
+  <data name="We couldn't confirm the booking. Check your appointments before trying again." xml:space="preserve">
+    <value>تعذر تأكيد الحجز، راجع مواعيدك.</value>
+  </data>
   <data name="Welcome Back {0} {1}" xml:space="preserve">
     <value>مرحبًا بعودتك {0} {1}</value>
   </data>
@@ -488,6 +524,12 @@
   </data>
   <data name="Working hours" xml:space="preserve">
     <value>مواعيد العمل</value>
+  </data>
+  <data name="You already have an appointment with this doctor on that day. Choose another day or cancel your existing booking first." xml:space="preserve">
+    <value>لديك موعد مع هذا الطبيب في نفس اليوم.</value>
+  </data>
+  <data name="Your appointment is confirmed." xml:space="preserve">
+    <value>تم تأكيد موعدك.</value>
   </data>
   <data name="Your visit records will appear here." xml:space="preserve">
     <value>سجلات زياراتك هتظهر هنا.</value>

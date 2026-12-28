@@ -19,10 +19,12 @@ public record RecordVM(int AppointmentId, DateTime CreatedAt, string DoctorName,
 
 public class BookingVM
 {
-    [Required, Display(Name = "Appointment date and time")]
+    [Required(ErrorMessage = "The {0} field is required."), Display(Name = "Appointment date and time")]
     public DateTime? Date { get; set; }
 
+
     public PatientDetailsVM? Details { get; set; }
+
 
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
     public DoctorVM? Doctor { get; set; }
@@ -30,23 +32,28 @@ public class BookingVM
 
 public class PatientDetailsVM
 {
-    [Required, MaxLength(50), Display(Name = "First name")]
+    [Required(ErrorMessage = "The {0} field is required."), MaxLength(50), Display(Name = "First Name")]
     public string FirstName { get; set; } = "";
 
-    [Required, MaxLength(50), Display(Name = "Last name")]
+
+    [Required(ErrorMessage = "The {0} field is required."), MaxLength(50), Display(Name = "Last Name")]
     public string LastName { get; set; } = "";
 
-    [Required, MaxLength(20), RegularExpression(@"^(?:0|\+20)1[0125][0-9]{8}$",
+
+    [Required(ErrorMessage = "The {0} field is required."), MaxLength(20), Display(Name = "Mobile number"), RegularExpression(@"^(?:0|\+20)1[0125][0-9]{8}$",
         ErrorMessage = "Enter an Egyptian mobile number, e.g. 01012345678 or +201012345678.")]
     public string Phone { get; set; } = "";
 
-    [Required, Range(0, 120)]
+
+    [Required(ErrorMessage = "The {0} field is required."), Range(0, 120), Display(Name = "Age")]
     public int? Age { get; set; }
 
-    [Required, RegularExpression("^(Male|Female)$")]
+
+    [Required(ErrorMessage = "The {0} field is required."), RegularExpression("^(Male|Female)$"), Display(Name = "Gender")]
     public string Gender { get; set; } = "";
 
-    [Required, Display(Name = "National ID"), RegularExpression(@"^[0-9]{14}$",
+
+    [Required(ErrorMessage = "The {0} field is required."), Display(Name = "National ID"), RegularExpression(@"^[0-9]{14}$",
         ErrorMessage = "Enter the 14 digits of your national ID.")]
     public string NationalId { get; set; } = "";
 }

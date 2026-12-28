@@ -2,12 +2,20 @@ using System.Data;
 using ClinicManagementSystem.Areas.PatientPortal.ViewModels;
 using ClinicManagementSystem.Data;
 using Microsoft.Data.SqlClient;
+using ClinicManagementSystem.Resources;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagementSystem.Areas.PatientPortal.Controllers;
 
-public class AppointmentsController(ApplicationDbContext db, IRepository<Appointment> appointments,
-    IRepository<Doctor> doctors, UserManager<ApplicationUser> users, IRepository<Models.Patient> patients,
-    ILogger<AppointmentsController> logger) : PatientAccountController(users, patients)
+public class AppointmentsController(ApplicationDbContext db, 
+    IRepository<Appointment> appointments,
+    IRepository<Doctor> doctors, 
+    UserManager<ApplicationUser> users, 
+    IRepository<Models.Patient> patients,
+    ILogger<AppointmentsController> logger, 
+    IStringLocalizer<SharedResource> localizer) : PatientAccountController(users, patients)
+
+
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct, string tab = "upcoming", int page = 1)
@@ -84,11 +92,11 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
 
             if (model.Date is not DateTime date || date <= DateTime.Now ||
                 date >= DateTime.MaxValue.AddMinutes(-1) || date.Ticks % TimeSpan.TicksPerMinute != 0)
-                ModelState.AddModelError(nameof(model.Date), "Choose a future time in whole minutes.");
+                ModelState.AddModelError(nameof(model.Date), localizer["Choose a future time in whole minutes."]);
             else if (WorkingSchedule.Parse(model.Doctor.Hours) is not { } schedule)
-                ModelState.AddModelError(nameof(model.Date), "Online booking is unavailable. Contact reception to confirm working hours.");
+                ModelState.AddModelError(nameof(model.Date), localizer["Online booking is unavailable. Contact reception to confirm working hours."]);
             else if (!schedule.Allows(date))
-                ModelState.AddModelError(nameof(model.Date), $"Choose a time within {model.Doctor.Hours}, before closing.");
+                ModelState.AddModelError(nameof(model.Date), localizer["Choose a time within {0}, before closing.", model.Doctor.Hours ?? ""]);
             if (!ModelState.IsValid) return View(model);
 
             var start = model.Date!.Value;
@@ -97,7 +105,7 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
                     a.AppointmentDate >= start && a.AppointmentDate < end &&
                     a.AppointmentStatus != AppointmentConstants.Cancelled, tracked: false).AnyAsync(ct))
             {
-                ModelState.AddModelError(nameof(model.Date), "This time is unavailable for you or the doctor. Choose another time.");
+                ModelState.AddModelError(nameof(model.Date), localizer["This time is unavailable for you or the doctor. Choose another time."]);
                 return View(model);
             }
 
@@ -110,7 +118,7 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
                 if (hasVisit)
                 {
                     ModelState.AddModelError(nameof(model.Date),
-                        "You already have an appointment with this doctor on that day. Choose another day or cancel your existing booking first.");
+                        localizer["You already have an appointment with this doctor on that day. Choose another day or cancel your existing booking first."]);
                     return View(model);
                 }
             }
@@ -151,25 +159,25 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
         }
         catch (Exception ex) when (ex.GetBaseException() is SqlException { Number: 1205 or 2601 or 2627 })
         {
-            TempData["Error"] = "The booking changed while you were submitting. Check your appointments and retry.";
+            TempData["Error"] = localizer["The booking changed while you were submitting. Check your appointments and retry."].Value;
             return RedirectToAction(nameof(Index));
         }
 
         catch (Exception ex) when (ex is SqlException or DbUpdateException)
         {
             logger.LogError("Booking could not be confirmed for doctor {DoctorId} ({ErrorType})", id, ex.GetType().Name);
-            TempData["Error"] = "We couldn't confirm the booking. Check your appointments before trying again.";
+            TempData["Error"] = localizer["We couldn't confirm the booking. Check your appointments before trying again."].Value;
             return RedirectToAction(nameof(Index));
         }
 
-        TempData["Notice"] = "Your appointment is confirmed.";
+        TempData["Notice"] = localizer["Your appointment is confirmed."].Value;
         return RedirectToAction(nameof(Index));
     }
 
     private IActionResult BookingFailed(BookingVM model)
     {
         // Returning before CommitAsync disposes the uncommitted SQL transaction.
-        ModelState.AddModelError(string.Empty, "We couldn't complete your booking. Check your details or contact reception.");
+        ModelState.AddModelError(string.Empty, localizer["We couldn't complete your booking. Check your details or contact reception."]);
         return View("Create", model);
     }
 
@@ -183,7 +191,7 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
         catch (Exception ex) when (ex is SqlException or DbUpdateException)
         {
             logger.LogError("Cancellation could not be confirmed for appointment {Id} ({ErrorType})", id, ex.GetType().Name);
-            TempData["Error"] = "We couldn't confirm cancellation. Check the appointment status before retrying.";
+            TempData["Error"] = localizer["We couldn't confirm cancellation. Check the appointment status before retrying."].Value;
             return RedirectToAction(nameof(Index));
         }
     }
@@ -204,12 +212,12 @@ public class AppointmentsController(ApplicationDbContext db, IRepository<Appoint
         appointment.AppointmentStatus = AppointmentConstants.Cancelled;
         if (!appointments.Update(appointment) || await appointments.CommitAsync(ct) <= 0)
         {
-            TempData["Error"] = "We couldn't cancel your appointment. Please try again.";
+            TempData["Error"] = localizer["We couldn't cancel your appointment. Please try again."].Value;
             return RedirectToAction(nameof(Index));
         }
         await transaction.CommitAsync(ct);
         logger.LogInformation("Appointment {AppointmentId} cancelled by patient account {UserId}", id, user.Id);
-        TempData["Notice"] = "Appointment cancelled.";
+        TempData["Notice"] = localizer["Appointment cancelled."].Value;
         return RedirectToAction(nameof(Index), new { tab = "cancelled" });
     }
 }
