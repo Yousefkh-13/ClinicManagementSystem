@@ -351,6 +351,9 @@
   <data name="Confirm Password" xml:space="preserve">
     <value>تأكيد كلمة المرور</value>
   </data>
+  <data name="Confirm Your Account" xml:space="preserve">
+    <value>تأكيد حسابك</value>
+  </data>
   <data name="Consultation fee" xml:space="preserve">
     <value>سعر الكشف</value>
   </data>
@@ -624,6 +627,9 @@
   <data name="Has Record" xml:space="preserve">
     <value>له سجل</value>
   </data>
+  <data name="here" xml:space="preserve">
+    <value>هنا</value>
+  </data>
   <data name="Home" xml:space="preserve">
     <value>الرئيسية</value>
   </data>
@@ -852,6 +858,9 @@
   <data name="Please check password fields and try again." xml:space="preserve">
     <value>راجع خانات كلمة المرور وحاول مرة تانية.</value>
   </data>
+  <data name="Please confirm your account by clicking" xml:space="preserve">
+    <value>من فضلك أكد حسابك بالضغط</value>
+  </data>
   <data name="Please enter a valid email address." xml:space="preserve">
     <value>من فضلك أدخل بريدًا إلكترونيًا صحيحًا.</value>
   </data>
@@ -905,6 +914,9 @@
   </data>
   <data name="Reset" xml:space="preserve">
     <value>إعادة ضبط</value>
+  </data>
+  <data name="Reset your account" xml:space="preserve">
+    <value>استعادة حسابك</value>
   </data>
   <data name="Save" xml:space="preserve">
     <value>حفظ</value>
@@ -1160,6 +1172,9 @@
   </data>
   <data name="Your appointment is confirmed." xml:space="preserve">
     <value>تم تأكيد موعدك.</value>
+  </data>
+  <data name="Your OTP number is: {0}. Don't share it." xml:space="preserve">
+    <value>رمز التحقق الخاص بك: {0}. لا تشاركه مع أحد.</value>
   </data>
   <data name="Your visit records will appear here." xml:space="preserve">
     <value>سجلات زياراتك هتظهر هنا.</value>

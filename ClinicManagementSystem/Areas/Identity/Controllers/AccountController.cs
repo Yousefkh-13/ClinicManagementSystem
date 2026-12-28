@@ -90,8 +90,8 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
                 //Generate email confirmation token
                 var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                 var link = Url.Action(nameof(Confirm), ControllerConstants.ACCOUNT_CONTROLLER, new { area = AreaConstants.IDENTITY_CONSTANT, user.Id, token }, Request.Scheme);
-                string body = $"<h1>Please confirm your account by clicking <b><a href='{link}'>here</a></b></h1>";
-                await _emailSender.SendEmailAsync(user.Email!, "Confirm Your Account", body);
+                string body = $"<h1 dir='auto'>{_localizer["Please confirm your account by clicking"]} <b><a href='{link}'>{_localizer["here"]}</a></b></h1>";
+                await _emailSender.SendEmailAsync(user.Email!, _localizer["Confirm Your Account"].Value, body);
             }
 
             TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Account created successfully, please verify your account"].Value;
@@ -140,8 +140,8 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
                 var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                 var link = Url.Action(nameof(Confirm), ControllerConstants.ACCOUNT_CONTROLLER,
                     new { area = AreaConstants.IDENTITY_CONSTANT, user.Id, token }, Request.Scheme);
-                string body = $"<h1>Please confirm your account by clicking <b><a href='{link}'>here</a></b></h1>";
-                await _emailSender.SendEmailAsync(user.Email!, "Confirm Your Account", body);
+                string body = $"<h1 dir='auto'>{_localizer["Please confirm your account by clicking"]} <b><a href='{link}'>{_localizer["here"]}</a></b></h1>";
+                await _emailSender.SendEmailAsync(user.Email!, _localizer["Confirm Your Account"].Value, body);
             }
 
             TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["If this email needs confirmation, we sent you a link"].Value;
@@ -251,8 +251,8 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             }, ct);
             await _applicationUserOTPRepository.CommitAsync(ct);
 
-            string body = $"<h1>Your otp number is: {otp}. don't share it.</h1>";
-            await _emailSender.SendEmailAsync(user.Email!, "Reset your account", body);
+            string body = $"<h1 dir='auto'>{_localizer["Your OTP number is: {0}. Don't share it.", otp]}</h1>";
+            await _emailSender.SendEmailAsync(user.Email!, _localizer["Reset your account"].Value, body);
 
             TempData["RedirectToValidateOTP"] = Guid.NewGuid();
 
