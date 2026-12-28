@@ -1,6 +1,6 @@
 ﻿@model ValidateOTPVM
 @{
-    ViewData["Title"] = "Validate OTP";
+    ViewData["Title"] = L["Verify OTP Code"].Value;
 }
 
 <div class="container mt-5">
@@ -11,6 +11,14 @@
                     <h4 class="mb-0">@L["Verify OTP Code"]</h4>
                 </div>
                 <div class="card-body">
+                    
+                    @if (TempData[NotificationConstants.ERROR_NOTIFICATION] is not null)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            @TempData[NotificationConstants.ERROR_NOTIFICATION]
+                        </div>
+                    }
+
                     <p class="text-muted small mb-3">
                         @L["If this email is registered, we sent you a code. Please enter it below."]
                     </p>
@@ -45,6 +53,5 @@
 </div>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <partial name="_NotificationPartial" />
 }
 
