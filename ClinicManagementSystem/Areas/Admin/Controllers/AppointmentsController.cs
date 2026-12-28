@@ -179,25 +179,25 @@ public class AppointmentsController : Controller
             appointment.AppointmentStatus = "Cancelled";
             _appointmentRepository.Update(appointment);
             await _appointmentRepository.CommitAsync(ct);
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Appointment has a medical record, so its status was set to Cancelled instead of deleting."; // [CHG] توحيد مفتاح الخطأ/التحذير مع NotificationConstants
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Appointment has a medical record, so its status was set to Cancelled instead of deleting."].Value; // [CHG] توحيد مفتاح الخطأ/التحذير مع NotificationConstants
             return RedirectToAction(nameof(Index));
         }
 
         var deleted = _appointmentRepository.Delete(appointment);
         if (!deleted)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not delete the appointment.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Could not delete the appointment."].Value;
             return RedirectToAction(nameof(Index));
         }
 
         var savedRows = await _appointmentRepository.CommitAsync(ct);
         if (savedRows <= 0)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Unable to delete the appointment.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Unable to delete the appointment."].Value;
             return RedirectToAction(nameof(Index));
         }
 
-        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Appointment deleted successfully";
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Appointment deleted successfully"].Value;
         return RedirectToAction(nameof(Index));
     }
 
