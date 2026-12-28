@@ -5,7 +5,7 @@
     <div><h2>Dr. @Model.Name</h2><span class="text-primary">@Model.Specialty</span></div>
 </div>
 <div class="rule">
-    <small><svg><use href="#clock"/></svg> Working hours</small>
-    <div class="prose mt-1">@(string.IsNullOrWhiteSpace(Model.Hours) ? "Not specified" : Model.Hours)</div>
+    <small><svg><use href="#clock" /></svg> @L["Working hours"]</small>
+    <div class="prose mt-1">@(string.IsNullOrWhiteSpace(Model.Hours) ? @L["Not specified"] : Model.Hours)</div>
 </div>
-<div class="lineup mt-auto"><small>Consultation fee</small><strong>EGP @Model.Price.ToString("N2")</strong></div>
+<div class="lineup mt-auto"><small>@L["Consultation fee"]</small><strong>@L["EGP {0}", Model.Price.ToString("N2")]</strong></div>

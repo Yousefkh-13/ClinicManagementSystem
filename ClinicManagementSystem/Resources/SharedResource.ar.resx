@@ -123,6 +123,9 @@
   <data name="Account created successfully, please verify your account" xml:space="preserve">
     <value>تم إنشاء الحساب، أكد بريدك</value>
   </data>
+  <data name="All specialties" xml:space="preserve">
+    <value>كل التخصصات</value>
+  </data>
   <data name="Already have an account?" xml:space="preserve">
     <value>لديك حساب بالفعل؟</value>
   </data>
@@ -165,14 +168,26 @@
   <data name="Confirm Password" xml:space="preserve">
     <value>تأكيد كلمة المرور</value>
   </data>
+  <data name="Consultation fee" xml:space="preserve">
+    <value>سعر الكشف</value>
+  </data>
+  <data name="Contact reception to confirm working hours." xml:space="preserve">
+    <value>تواصل مع الاستقبال لتأكيد مواعيد العمل.</value>
+  </data>
   <data name="Create Account" xml:space="preserve">
     <value>إنشاء حساب</value>
   </data>
   <data name="Dashboard" xml:space="preserve">
     <value>الرئيسية</value>
   </data>
+  <data name="Doctor or specialty" xml:space="preserve">
+    <value>طبيب أو تخصص</value>
+  </data>
   <data name="Don't have an account?" xml:space="preserve">
     <value>ليس لديك حساب؟</value>
+  </data>
+  <data name="EGP {0}" xml:space="preserve">
+    <value>{0} ج.م</value>
   </data>
   <data name="Email" xml:space="preserve">
     <value>البريد الإلكتروني</value>
@@ -252,8 +267,17 @@
   <data name="No appointments." xml:space="preserve">
     <value>لا توجد مواعيد.</value>
   </data>
+  <data name="No doctors match your search." xml:space="preserve">
+    <value>لا يوجد أطباء مطابقون لبحثك.</value>
+  </data>
+  <data name="No specialties are available." xml:space="preserve">
+    <value>لا توجد تخصصات متاحة.</value>
+  </data>
   <data name="No upcoming appointments" xml:space="preserve">
     <value>لا توجد مواعيد قادمة</value>
+  </data>
+  <data name="Not specified" xml:space="preserve">
+    <value>غير محدد</value>
   </data>
   <data name="OTP" xml:space="preserve">
     <value>كود التحقق</value>
@@ -303,8 +327,17 @@
   <data name="Resend OTP" xml:space="preserve">
     <value>إعادة إرسال الكود</value>
   </data>
+  <data name="Reset" xml:space="preserve">
+    <value>إعادة ضبط</value>
+  </data>
   <data name="Scheduled" xml:space="preserve">
     <value>مجدول</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="Search by name or specialty" xml:space="preserve">
+    <value>ابحث بالاسم أو التخصص</value>
   </data>
   <data name="Send Link" xml:space="preserve">
     <value>إرسال الرابط</value>
@@ -320,6 +353,9 @@
   </data>
   <data name="Specialties" xml:space="preserve">
     <value>التخصصات</value>
+  </data>
+  <data name="Specialty" xml:space="preserve">
+    <value>التخصص</value>
   </data>
   <data name="The {0} field is required." xml:space="preserve">
     <value>حقل {0} مطلوب.</value>
@@ -345,6 +381,9 @@
   <data name="Verify your account" xml:space="preserve">
     <value>أكد حسابك أولًا</value>
   </data>
+  <data name="View doctors" xml:space="preserve">
+    <value>عرض الأطباء</value>
+  </data>
   <data name="View record" xml:space="preserve">
     <value>عرض السجل</value>
   </data>
@@ -353,6 +392,9 @@
   </data>
   <data name="Welcome, {0}" xml:space="preserve">
     <value>مرحبًا، {0}</value>
+  </data>
+  <data name="Working hours" xml:space="preserve">
+    <value>مواعيد العمل</value>
   </data>
   <data name="{0} must be at least {1} characters." xml:space="preserve">
     <value>يجب ألا يقل {0} عن {1} أحرف.</value>
