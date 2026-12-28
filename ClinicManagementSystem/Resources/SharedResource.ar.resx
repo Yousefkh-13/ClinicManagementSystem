@@ -126,6 +126,9 @@
   <data name="Account created successfully, please verify your account" xml:space="preserve">
     <value>تم إنشاء الحساب، أكد بريدك</value>
   </data>
+  <data name="Action" xml:space="preserve">
+    <value>الإجراء</value>
+  </data>
   <data name="Actions" xml:space="preserve">
     <value>إجراءات</value>
   </data>
@@ -198,6 +201,9 @@
   <data name="Appointment created successfully" xml:space="preserve">
     <value>تمت إضافة الموعد</value>
   </data>
+  <data name="Appointment Date" xml:space="preserve">
+    <value>تاريخ الموعد</value>
+  </data>
   <data name="Appointment Date &amp; Time" xml:space="preserve">
     <value>تاريخ ووقت الموعد</value>
   </data>
@@ -210,11 +216,17 @@
   <data name="Appointment deleted successfully" xml:space="preserve">
     <value>تم حذف الموعد</value>
   </data>
+  <data name="Appointment Details" xml:space="preserve">
+    <value>تفاصيل الموعد</value>
+  </data>
   <data name="Appointment has a medical record, so its status was set to Cancelled instead of deleting." xml:space="preserve">
     <value>الموعد له سجل طبي، لذلك تم تغيير حالته إلى "ملغي" بدلاً من حذفه.</value>
   </data>
   <data name="Appointment ID" xml:space="preserve">
     <value>رقم الموعد</value>
+  </data>
+  <data name="Appointment Information" xml:space="preserve">
+    <value>بيانات الموعد</value>
   </data>
   <data name="Appointment updated successfully" xml:space="preserve">
     <value>تم تعديل الموعد</value>
@@ -227,6 +239,9 @@
   </data>
   <data name="Are you sure you want to delete this doctor?" xml:space="preserve">
     <value>هل تريد حذف هذا الطبيب؟</value>
+  </data>
+  <data name="Back to Appointments" xml:space="preserve">
+    <value>الرجوع للمواعيد</value>
   </data>
   <data name="Back to doctors" xml:space="preserve">
     <value>العودة للأطباء</value>
@@ -266,6 +281,9 @@
   </data>
   <data name="Change Password" xml:space="preserve">
     <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="Change Status" xml:space="preserve">
+    <value>تغيير الحالة</value>
   </data>
   <data name="Change your password" xml:space="preserve">
     <value>غيّر كلمة المرور</value>
@@ -378,11 +396,20 @@
   <data name="Created At" xml:space="preserve">
     <value>تاريخ الإنشاء</value>
   </data>
+  <data name="Created By" xml:space="preserve">
+    <value>أضيف بواسطة</value>
+  </data>
   <data name="Created {0}" xml:space="preserve">
     <value>تاريخ الإنشاء {0}</value>
   </data>
+  <data name="Current Status" xml:space="preserve">
+    <value>الحالة الحالية</value>
+  </data>
   <data name="Dashboard" xml:space="preserve">
     <value>الرئيسية</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
   </data>
   <data name="Date &amp; Time" xml:space="preserve">
     <value>التاريخ والوقت</value>
@@ -645,6 +672,9 @@
   <data name="Next appointment" xml:space="preserve">
     <value>موعدك القادم</value>
   </data>
+  <data name="No appointments found for this date." xml:space="preserve">
+    <value>لا توجد مواعيد في هذا التاريخ.</value>
+  </data>
   <data name="No appointments found." xml:space="preserve">
     <value>لا توجد مواعيد.</value>
   </data>
@@ -714,6 +744,12 @@
   <data name="Patient details" xml:space="preserve">
     <value>بيانات المريض</value>
   </data>
+  <data name="Patient Information" xml:space="preserve">
+    <value>بيانات المريض</value>
+  </data>
+  <data name="Patient Name" xml:space="preserve">
+    <value>اسم المريض</value>
+  </data>
   <data name="Patient portal" xml:space="preserve">
     <value>بوابة المريض</value>
   </data>
@@ -777,6 +813,9 @@
   <data name="Save Doctor" xml:space="preserve">
     <value>حفظ</value>
   </data>
+  <data name="Save Medical Record" xml:space="preserve">
+    <value>حفظ السجل الطبي</value>
+  </data>
   <data name="Save Patient" xml:space="preserve">
     <value>حفظ</value>
   </data>
@@ -803,6 +842,9 @@
   </data>
   <data name="Select Appointment" xml:space="preserve">
     <value>اختر الموعد</value>
+  </data>
+  <data name="Select Date" xml:space="preserve">
+    <value>اختر التاريخ</value>
   </data>
   <data name="Select Doctor" xml:space="preserve">
     <value>اختر الطبيب</value>
@@ -836,6 +878,9 @@
   </data>
   <data name="Set New Password" xml:space="preserve">
     <value>كلمة مرور جديدة</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>عرض</value>
   </data>
   <data name="Sign in" xml:space="preserve">
     <value>دخول</value>
@@ -897,6 +942,12 @@
   <data name="This will release your time with Dr. {0} on {1}." xml:space="preserve">
     <value>سيتم إلغاء حجزك مع د. {0} يوم {1}.</value>
   </data>
+  <data name="Time" xml:space="preserve">
+    <value>الوقت</value>
+  </data>
+  <data name="Today's Appointments" xml:space="preserve">
+    <value>مواعيد اليوم</value>
+  </data>
   <data name="Too many failed attempts, please try again later" xml:space="preserve">
     <value>محاولات كثيرة، حاول لاحقًا</value>
   </data>
@@ -924,6 +975,9 @@
   <data name="Update Doctor" xml:space="preserve">
     <value>تعديل الطبيب</value>
   </data>
+  <data name="Update Medical Record" xml:space="preserve">
+    <value>تحديث السجل الطبي</value>
+  </data>
   <data name="Update Patient" xml:space="preserve">
     <value>تعديل مريض</value>
   </data>
@@ -932,6 +986,12 @@
   </data>
   <data name="Update Specialty" xml:space="preserve">
     <value>تعديل التخصص</value>
+  </data>
+  <data name="Update Status" xml:space="preserve">
+    <value>تحديث الحالة</value>
+  </data>
+  <data name="Updated By" xml:space="preserve">
+    <value>عُدّل بواسطة</value>
   </data>
   <data name="Username" xml:space="preserve">
     <value>اسم المستخدم</value>

@@ -1,45 +1,45 @@
 ﻿@model Appointment
 <div class="container-fluid px-4">
-    <h1 class="mt-4">Appointment Details</h1>
+    <h1 class="mt-4">@L["Appointment Details"]</h1>
 
     <ol class="breadcrumb mb-4">
         <li class="breadcrumb-item">
-            <a asp-action="Index">My Appointments</a>
+            <a asp-action="Index">@L["My appointments"]</a>
         </li>
-        <li class="breadcrumb-item active">Details</li>
+        <li class="breadcrumb-item active">@L["Details"]</li>
     </ol>
 
     <!-- Patient Information -->
     <div class="card mb-4">
         <div class="card-header">
             <i class="fas fa-user me-1"></i>
-            Patient Information
+            @L["Patient Information"]
         </div>
 
         <div class="card-body">
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    <strong>Patient Name:</strong>
+                    <strong>@L["Patient Name"]:</strong>
                     @Model.Patient?.FName @Model.Patient?.LName
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <strong>Age:</strong>
+                    <strong>@L["Age"]:</strong>
                     @Model.Patient?.Age
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <strong>Gender:</strong>
-                    @Model.Patient?.Gender
+                    <strong>@L["Gender"]:</strong>
+                    @L[$"{Model.Patient?.Gender}"]
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <strong>Phone:</strong>
+                    <strong>@L["Phone"]:</strong>
                     @Model.Patient?.Phone
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <strong>National ID:</strong>
+                    <strong>@L["National ID"]:</strong>
                     @Model.Patient?.NationalId
                 </div>
             </div>
@@ -50,30 +50,30 @@
     <div class="card mb-4">
         <div class="card-header">
             <i class="fas fa-calendar me-1"></i>
-            Appointment Information
+            @L["Appointment Information"]
         </div>
 
         <div class="card-body">
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    <strong>Date:</strong>
+                    <strong>@L["Date"]:</strong>
                     @Model.AppointmentDate.ToString("dd/MM/yyyy")
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <strong>Time:</strong>
+                    <strong>@L["Time"]:</strong>
                     @Model.AppointmentDate.ToString("hh:mm tt")
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <strong>Created By:</strong>
+                    <strong>@L["Created By"]:</strong>
                     @Model.CreatedByUser.FirstName
                     @Model.CreatedByUser.LastName
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <strong>Current Status:</strong>
-                    @Model.AppointmentStatus
+                    <strong>@L["Current Status"]:</strong>
+                    @L[Model.AppointmentStatus]
                 </div>
             </div>
 
@@ -86,29 +86,29 @@
 
                 <div class="row align-items-end">
                     <div class="col-md-4">
-                        <label class="form-label">Change Status</label>
+                        <label class="form-label">@L["Change Status"]</label>
 
                         <select name="status" class="form-select">
                             <option value="Scheduled"
                                     selected="@(Model.AppointmentStatus == "Scheduled")">
-                                Scheduled
+                                @L["Scheduled"]
                             </option>
 
                             <option value="Completed"
                                     selected="@(Model.AppointmentStatus == "Completed")">
-                                Completed
+                                @L["Completed"]
                             </option>
 
                             <option value="Cancelled"
                                     selected="@(Model.AppointmentStatus == "Cancelled")">
-                                Cancelled
+                                @L["Cancelled"]
                             </option>
                         </select>
                     </div>
 
                     <div class="col-md-2">
                         <button type="submit" class="btn btn-primary">
-                            Update Status
+                            @L["Update Status"]
                         </button>
                     </div>
                 </div>
@@ -120,7 +120,7 @@
     <div class="card mb-4">
         <div class="card-header">
             <i class="fas fa-file-medical me-1"></i>
-            Medical Record
+            @L["Medical record"]
         </div>
 
         <div class="card-body">
@@ -133,43 +133,41 @@
                        value="@Model.Id" />
 
                 <div class="mb-3">
-                    <label class="form-label">Symptoms</label>
+                    <label class="form-label">@L["Symptoms"]</label>
                     <textarea name="Symptoms"
                               class="form-control"
                               rows="3">@Model.MedicalRecord?.Symptoms</textarea>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Diagnosis</label>
+                    <label class="form-label">@L["Diagnosis"]</label>
                     <textarea name="Diagnosis"
                               class="form-control"
                               rows="3">@Model.MedicalRecord?.Diagnosis</textarea>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Prescription</label>
+                    <label class="form-label">@L["Prescription"]</label>
                     <textarea name="Prescription"
                               class="form-control"
                               rows="3">@Model.MedicalRecord?.Prescription</textarea>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Doctor Notes</label>
+                    <label class="form-label">@L["Doctor notes"]</label>
                     <textarea name="DoctorNotes"
                               class="form-control"
                               rows="3">@Model.MedicalRecord?.DoctorNotes</textarea>
                 </div>
 
                 <button type="submit" class="btn btn-success">
-                    @(Model.MedicalRecord == null
-                        ? "Save Medical Record"
-                        : "Update Medical Record")
+                    @(Model.MedicalRecord == null ? L["Save Medical Record"] : L["Update Medical Record"])
                 </button>
             </form>
         </div>
     </div>
 
     <a asp-action="Index" class="btn btn-secondary mb-4">
-        Back to Appointments
+        @L["Back to Appointments"]
     </a>
 </div>

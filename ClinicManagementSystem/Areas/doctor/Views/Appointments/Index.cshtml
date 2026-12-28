@@ -2,16 +2,16 @@
 
 
 <div class="container-fluid px-4">
-    <h1 class="mt-4">My Appointments</h1>
+    <h1 class="mt-4">@L["My appointments"]</h1>
 
     <ol class="breadcrumb mb-4">
-        <li class="breadcrumb-item active">My Appointments</li>
+        <li class="breadcrumb-item active">@L["My appointments"]</li>
     </ol>
 
     <div class="card mb-4">
         <div class="card-header">
             <i class="fas fa-calendar me-1"></i>
-            Appointments
+            @L["Appointments"]
         </div>
 
         <div class="card-body">
@@ -19,7 +19,7 @@
             <form asp-action="Index" method="get">
                 <div class="row mb-3 align-items-end">
                     <div class="col-md-4">
-                        <label class="form-label">Select Date</label>
+                        <label class="form-label">@L["Select Date"]</label>
                         <input type="date"
                                name="date"
                                class="form-control"
@@ -29,7 +29,7 @@
 
                     <div class="col-md-2">
                         <button type="submit" class="btn btn-primary">
-                            Show
+                            @L["Show"]
                         </button>
                     </div>
                 </div>
@@ -38,12 +38,12 @@
             <table class="table table-bordered table-hover">
                 <thead>
                     <tr>
-                        <th>Time</th>
-                        <th>Patient Name</th>
-                        <th>Status</th>
-                        <th>Created By</th>
-                        <th>Updated By</th>
-                        <th>Action</th>
+                        <th>@L["Time"]</th>
+                        <th>@L["Patient Name"]</th>
+                        <th>@L["Status"]</th>
+                        <th>@L["Created By"]</th>
+                        <th>@L["Updated By"]</th>
+                        <th>@L["Action"]</th>
                     </tr>
                 </thead>
 
@@ -63,15 +63,15 @@
                                 <td>
                                     @if (appointment.AppointmentStatus == "Scheduled")
                                     {
-                                        <span class="badge bg-primary">Scheduled</span>
+                                        <span class="badge bg-primary">@L["Scheduled"]</span>
                                     }
                                     else if (appointment.AppointmentStatus == "Completed")
                                     {
-                                        <span class="badge bg-success">Completed</span>
+                                        <span class="badge bg-success">@L["Completed"]</span>
                                     }
                                     else if (appointment.AppointmentStatus == "Cancelled")
                                     {
-                                        <span class="badge bg-danger">Cancelled</span>
+                                        <span class="badge bg-danger">@L["Cancelled"]</span>
                                     }
                                 </td>
 
@@ -86,7 +86,7 @@
                                     <a class="btn btn-sm btn-info"
                                        asp-action="Details"
                                        asp-route-id="@appointment.Id">
-                                        Details
+                                        @L["Details"]
                                     </a>
                                 </td>
                             </tr>
@@ -96,7 +96,7 @@
                     {
                         <tr>
                             <td colspan="6" class="text-center">
-                                No appointments found for this date.
+                                @L["No appointments found for this date."]
                             </td>
                         </tr>
                     }
