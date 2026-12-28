@@ -1,15 +1,20 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using ClinicManagementSystem.Resources;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagementSystem.Areas.Identity.Controllers
 {
+
     [Area(AreaConstants.IDENTITY_CONSTANT)]
     public class ProfileController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public ProfileController(UserManager<ApplicationUser> userManager)
+        public ProfileController(UserManager<ApplicationUser> userManager, IStringLocalizer<SharedResource> localizer)
         {
             _userManager = userManager;
+            _localizer = localizer;
         }
 
         [HttpGet]
@@ -40,7 +45,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
                 TempData[NotificationConstants.ERROR_NOTIFICATION] = string.Join(", ", result.Errors.Select(e => e.Description));
                 return View(user);
             }
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Profile updated successfully";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Profile updated successfully"].Value;
             return RedirectToAction(nameof(Index));
         }
 
@@ -53,7 +58,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
 
             if (!ModelState.IsValid)
             {
-                TempData[NotificationConstants.ERROR_NOTIFICATION] = "Please check password fields and try again.";
+                TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Please check password fields and try again."].Value;
                 return View(nameof(Index), user);
             }
 
@@ -61,11 +66,11 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
 
             if (!result.Succeeded)
             {
-                TempData[NotificationConstants.ERROR_NOTIFICATION] = String.Join(", ", result.Errors.Select(e => e.Description));
+                TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["An error occurred while changing the password."].Value;
                 return View(nameof(Index), user);
             }
 
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Password changed successfully";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Password changed successfully"].Value;
             return RedirectToAction(nameof(Index));
         }
     }
