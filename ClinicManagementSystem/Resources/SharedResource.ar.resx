@@ -243,6 +243,21 @@
   <data name="Contact reception to confirm working hours." xml:space="preserve">
     <value>تواصل مع الاستقبال لتأكيد مواعيد العمل.</value>
   </data>
+  <data name="Could not create the patient." xml:space="preserve">
+    <value>تعذر إضافة المريض.</value>
+  </data>
+  <data name="Could not delete the patient." xml:space="preserve">
+    <value>تعذر حذف المريض.</value>
+  </data>
+  <data name="Could not save patient changes to the database." xml:space="preserve">
+    <value>تعذر حفظ التعديلات.</value>
+  </data>
+  <data name="Could not save the patient to the database." xml:space="preserve">
+    <value>تعذر حفظ المريض.</value>
+  </data>
+  <data name="Could not update the patient." xml:space="preserve">
+    <value>تعذر تعديل المريض.</value>
+  </data>
   <data name="Create Account" xml:space="preserve">
     <value>إنشاء حساب</value>
   </data>
@@ -450,11 +465,20 @@
   <data name="Past" xml:space="preserve">
     <value>السابقة</value>
   </data>
+  <data name="Patient created successfully" xml:space="preserve">
+    <value>تم إضافة المريض.</value>
+  </data>
+  <data name="Patient deleted successfully" xml:space="preserve">
+    <value>تم حذف المريض.</value>
+  </data>
   <data name="Patient details" xml:space="preserve">
     <value>بيانات المريض</value>
   </data>
   <data name="Patient portal" xml:space="preserve">
     <value>بوابة المريض</value>
+  </data>
+  <data name="Patient updated successfully" xml:space="preserve">
+    <value>تم تعديل المريض.</value>
   </data>
   <data name="Patients" xml:space="preserve">
     <value>المرضى</value>
@@ -464,6 +488,9 @@
   </data>
   <data name="Please enter a valid email address." xml:space="preserve">
     <value>من فضلك أدخل بريدًا إلكترونيًا صحيحًا.</value>
+  </data>
+  <data name="Please enter a valid phone number." xml:space="preserve">
+    <value>أدخل رقم موبايل صحيح.</value>
   </data>
   <data name="Please enter and confirm your new password." xml:space="preserve">
     <value>أدخل كلمة المرور الجديدة وأكدها.</value>
@@ -558,6 +585,9 @@
   <data name="This action cannot be undone." xml:space="preserve">
     <value>لا يمكن التراجع عن هذا الإجراء.</value>
   </data>
+  <data name="This National ID is already registered." xml:space="preserve">
+    <value>الرقم القومي مسجل بالفعل.</value>
+  </data>
   <data name="This time is unavailable for you or the doctor. Choose another time." xml:space="preserve">
     <value>هذا الوقت غير متاح، اختر وقتًا آخر.</value>
   </data>
@@ -566,6 +596,9 @@
   </data>
   <data name="Too many failed attempts, please try again later" xml:space="preserve">
     <value>محاولات كثيرة، حاول لاحقًا</value>
+  </data>
+  <data name="Unable to delete this patient because they have related records." xml:space="preserve">
+    <value>لا يمكن حذف المريض لوجود سجلات مرتبطة به.</value>
   </data>
   <data name="Upcoming" xml:space="preserve">
     <value>القادمة</value>
@@ -626,5 +659,8 @@
   </data>
   <data name="{0} must be at least {1} characters." xml:space="preserve">
     <value>يجب ألا يقل {0} عن {1} أحرف.</value>
+  </data>
+  <data name="{0} must be between {1} and {2}." xml:space="preserve">
+    <value>{0} لازم يكون بين {1} و {2}.</value>
   </data>
 </root>
