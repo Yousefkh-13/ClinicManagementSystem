@@ -11,6 +11,7 @@ public class CreatePatientVM
     public string LName { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "The {0} field is required.")]
+    [RegularExpression(@"^[0-9]{14}$", ErrorMessage = "Enter the 14 digits of your national ID.")]
     [Display(Name = "National ID")]
     public string NationalId { get; set; } = string.Empty;
 
