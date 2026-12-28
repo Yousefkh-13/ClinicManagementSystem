@@ -11,7 +11,7 @@
     <a class="card tile-link" asp-controller="Doctors" asp-action="Index" asp-route-specialtyId="@item.Id">
         <div class="symbol"><svg><use href="#plus"/></svg></div>
         <h2>@item.Name</h2>
-        <div class="mt-auto"><small>@L["Consultation fee"]</small><br/><strong>EGP @item.Price.ToString("N2")</strong></div>
+        <div class="mt-auto"><small>@L["Consultation fee"]</small><br/><strong>@L["EGP {0}", item.Price.ToString("N2")]</strong></div>
         <span class="text-primary rule">@L["View doctors"] →</span>
     </a>
 }

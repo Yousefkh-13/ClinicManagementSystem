@@ -1,13 +1,13 @@
 @model BookingVM
 @{
-    ViewData["Title"] = "Book an appointment";
+    ViewData["Title"] = L["Book an appointment"].Value; 
     var doctor = Model.Doctor!;
     var schedule = WorkingSchedule.Parse(doctor.Hours);
 }
 @if (schedule == null)
 {
-    <p class="alert alert-warning" role="alert">Online booking is unavailable. Contact reception to confirm working hours.</p>
-    <a asp-controller="Doctors" asp-action="Index">Back to doctors</a>
+    <p class="alert alert-warning" role="alert">@L["Online booking is unavailable."] @L["Contact reception to confirm working hours."]</p>
+    <a asp-controller="Doctors" asp-action="Index">@L["Back to doctors"]</a>
     return;
 }
 <div class="booking">
@@ -15,60 +15,62 @@
         <div asp-validation-summary="ModelOnly" role="alert"></div>
         @if (Model.Details != null)
         {
-            <h2>Patient details</h2>
-            <small>First booking only. If reception already created your file, contact the clinic to verify your details.</small>
+            <h2>@L["Patient details"]</h2>
+            <small>@L["First booking only."]</small>
             <div class="fields">
                 <div>
-                    <label asp-for="Details.FirstName">First name</label>
+                    <label asp-for="Details.FirstName">@L["First Name"]</label>
                     <input asp-for="Details.FirstName" class="form-control" autocomplete="given-name" required />
                     <span asp-validation-for="Details.FirstName"></span>
                 </div>
                 <div>
-                    <label asp-for="Details.LastName">Last name</label>
+                    <label asp-for="Details.LastName">@L["Last Name"]</label>
                     <input asp-for="Details.LastName" class="form-control" autocomplete="family-name" required />
                     <span asp-validation-for="Details.LastName"></span>
                 </div>
                 <div>
-                    <label asp-for="Details.Phone">Mobile number</label>
+                    <label asp-for="Details.Phone">@L["Mobile number"]</label>
                     <input asp-for="Details.Phone" class="form-control" type="tel" placeholder="01012345678" autocomplete="tel" required />
                     <span asp-validation-for="Details.Phone"></span>
                 </div>
                 <div>
-                    <label asp-for="Details.Age">Age</label>
+                    <label asp-for="Details.Age">@L["Age"]</label>
                     <input asp-for="Details.Age" class="form-control" min="0" max="120" required />
                     <span asp-validation-for="Details.Age"></span>
                 </div>
                 <div>
-                    <label asp-for="Details.Gender">Gender</label>
+                    <label asp-for="Details.Gender">@L["Gender"]</label>
                     <select asp-for="Details.Gender" class="form-select" required>
-                        <option value="">Select gender</option><option>Male</option><option>Female</option>
+                        <option value="">@L["Select gender"]</option>
+                        <option value="Male">@L["Male"]</option>
+                        <option value="Female">@L["Female"]</option>
                     </select>
                     <span asp-validation-for="Details.Gender"></span>
                 </div>
                 <div>
-                    <label asp-for="Details.NationalId">National ID</label>
-                    <input asp-for="Details.NationalId" class="form-control" inputmode="numeric" maxlength="14" placeholder="14 digits" autocomplete="off" required />
+                    <label asp-for="Details.NationalId">@L["National ID"]</label>
+                    <input asp-for="Details.NationalId" class="form-control" inputmode="numeric" maxlength="14" placeholder="@L["14 digits"]" autocomplete="off" required />
                     <span asp-validation-for="Details.NationalId"></span>
                 </div>
             </div>
         }
         <div>
-            <label asp-for="Date">Date and time (clinic local time)</label>
+            <label asp-for="Date">@L["Date and time (clinic local time)"]</label>
             <input asp-for="Date" class="form-control" aria-describedby="hours hours-error" type="datetime-local"
                    min="@DateTime.Now.AddMinutes(1).ToString("yyyy-MM-ddTHH:mm")" required />
-            <small id="hours">Choose a time within @doctor.Hours, before closing.</small>
-            <span asp-validation-for="Date" class="d-block"></span>
+            <small id="hours">@L["Choose a time within {0}, before closing.", doctor.Hours]</small>
+                <span asp-validation-for="Date" class="d-block"></span>
             <div id="hours-error" class="text-danger" role="alert"></div>
         </div>
         <div class="actions rule">
-            <a asp-controller="Doctors" asp-action="Index">Back to doctors</a>
-            <button class="btn btn-primary">Confirm booking</button>
+            <a asp-controller="Doctors" asp-action="Index">@L["Back to doctors"]</a>
+            <button class="btn btn-primary">@L["Confirm booking"]</button>
         </div>
     </form>
     <aside class="card">
-        <div class="tag">Booking summary</div>
+        <div class="tag">@L["Booking summary"]</div>
         <partial name="_Doctor" model="doctor" />
-        <div class="rule"><small>Selected time</small><div id="chosen" aria-live="polite">Choose a date and time</div></div>
+        <div class="rule"><small>@L["Selected time"]</small><div id="chosen" aria-live="polite">@L["Choose a date and time"]</div></div>
     </aside>
 </div>
 <script>
@@ -82,11 +84,11 @@
             const minutes = date.getUTCHours() * 60 + date.getUTCMinutes();
             const valid = !Number.isFinite(value) || (days.includes(date.getUTCDay())
                 && minutes >= @schedule.StartMinute && minutes < @schedule.EndMinute);
-            error.textContent = valid ? "" : "Choose a working day and time before closing.";
+            error.textContent = valid ? "" : @Json.Serialize(L["Choose a working day and time before closing."].Value);
             field.setCustomValidity(error.textContent);
             document.getElementById("chosen").textContent = Number.isFinite(value)
-                ? date.toLocaleString("en-GB", {dateStyle:"medium", timeStyle:"short", timeZone:"UTC"})
-                : "Choose a date and time";
+                ? date.toLocaleString(document.documentElement.lang === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })
+                : @Json.Serialize(L["Choose a date and time"].Value);
         }
         field.addEventListener("input", checkHours);
         checkHours();
