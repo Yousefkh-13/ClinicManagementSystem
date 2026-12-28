@@ -132,6 +132,9 @@
   <data name="Add New Patient" xml:space="preserve">
     <value>إضافة مريض</value>
   </data>
+  <data name="Add Patient" xml:space="preserve">
+    <value>إضافة مريض</value>
+  </data>
   <data name="Administration Section" xml:space="preserve">
     <value>قسم الإدارة</value>
   </data>
@@ -164,6 +167,9 @@
   </data>
   <data name="Back to doctors" xml:space="preserve">
     <value>العودة للأطباء</value>
+  </data>
+  <data name="Back to List" xml:space="preserve">
+    <value>العودة للقايمة</value>
   </data>
   <data name="Back to Login" xml:space="preserve">
     <value>العودة لتسجيل الدخول</value>
@@ -270,6 +276,9 @@
   <data name="Don't have an account?" xml:space="preserve">
     <value>ليس لديك حساب؟</value>
   </data>
+  <data name="Edit Patient Details" xml:space="preserve">
+    <value>تعديل بيانات المريض</value>
+  </data>
   <data name="EGP {0}" xml:space="preserve">
     <value>{0} ج.م</value>
   </data>
@@ -282,8 +291,23 @@
   <data name="Email or Username" xml:space="preserve">
     <value>البريد الإلكتروني أو اسم المستخدم</value>
   </data>
+  <data name="Enter age" xml:space="preserve">
+    <value>أدخل السن</value>
+  </data>
   <data name="Enter an Egyptian mobile number, e.g. 01012345678 or +201012345678." xml:space="preserve">
     <value>أدخل رقم موبايل مصري، مثل 01012345678.</value>
+  </data>
+  <data name="Enter first name" xml:space="preserve">
+    <value>أدخل الاسم الأول</value>
+  </data>
+  <data name="Enter last name" xml:space="preserve">
+    <value>أدخل اسم العائلة</value>
+  </data>
+  <data name="Enter national ID" xml:space="preserve">
+    <value>أدخل الرقم القومي</value>
+  </data>
+  <data name="Enter phone number" xml:space="preserve">
+    <value>أدخل رقم الموبايل</value>
   </data>
   <data name="Enter the 14 digits of your national ID." xml:space="preserve">
     <value>أدخل الرقم القومي من 14 رقم.</value>
@@ -477,6 +501,9 @@
   <data name="Reset" xml:space="preserve">
     <value>إعادة ضبط</value>
   </data>
+  <data name="Save Patient" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
   <data name="Scheduled" xml:space="preserve">
     <value>مجدول</value>
   </data>
@@ -545,6 +572,9 @@
   </data>
   <data name="Update" xml:space="preserve">
     <value>تعديل</value>
+  </data>
+  <data name="Update Patient" xml:space="preserve">
+    <value>تعديل مريض</value>
   </data>
   <data name="Username" xml:space="preserve">
     <value>اسم المستخدم</value>
