@@ -1,14 +1,14 @@
 ﻿@model IEnumerable<ClinicManagementSystem.Models.Appointment>
 
 @{
-    ViewData["Title"] = "Appointments";
+    ViewData["Title"] = L["Appointments"].Value;
 }
 
 <div class="container-fluid px-4">
     <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
         <h2 class="mb-0">Appointments</h2>
         <a asp-action="Create" class="btn btn-primary">
-            <i class="fas fa-plus me-1"></i> New Appointment
+            <i class="fas fa-plus me-1"></i> @L["New Appointment"]
         </a>
     </div>
 
@@ -19,20 +19,20 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Patient</th>
-                            <th>Doctor</th>
-                            <th>Date & Time</th>
-                            <th>Status</th>
-                            <th>Paid</th>
-                            <th>Record</th>
-                            <th style="width: 170px;">Actions</th>
+                            <th>@L["Patient"]</th>
+                            <th>@L["Doctor"]</th>
+                            <th>@L["Date & Time"]</th>
+                            <th>@L["Status"]</th>
+                            <th>@L["Paid"]</th>
+                            <th>@L["Record"]</th>
+                            <th style="width: 170px;">@L["Actions"]</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (!Model.Any())
                         {
                             <tr>
-                                <td colspan="8" class="text-center text-muted py-4">No appointments found.</td>
+                                <td colspan="8" class="text-center text-muted py-4">@L["No appointments found."]</td>
                             </tr>
                         }
                         else
@@ -55,12 +55,12 @@
                                             <span>Dr. @item.Doctor.User.FirstName @item.Doctor.User.LastName</span>
                                             @if (item.Doctor.IsDeleted)
                                             {
-                                                <span class="badge bg-secondary ms-1">Inactive</span>
+                                                <span class="badge bg-secondary ms-1">@L["Inactive"]</span>
                                             }
                                         }
                                         else
                                         {
-                                            <span>Doctor #@item.DoctorId</span>
+                                            <span>@L["Doctor"] #@item.DoctorId</span>
                                         }
                                     </td>
                                     <td>@item.AppointmentDate.ToString("yyyy-MM-dd hh:mm tt")</td>
@@ -72,13 +72,13 @@
                                         }
                                         else
                                         {
-                                            <span class="badge bg-secondary">Unpaid</span>
+                                            <span class="badge bg-secondary">@L["Unpaid"]</span>
                                         }
                                     </td>
                                     <td>
                                         @if (item.MedicalRecord is not null)
                                         {
-                                            <span class="badge bg-info text-dark">Has Record</span>
+                                            <span class="badge bg-info text-dark">@L["Has Record"]</span>
                                         }
                                         else
                                         {
@@ -87,12 +87,12 @@
                                     </td>
                                     <td>
                                         <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
-                                            Edit
+                                            @L["Edit"]
                                         </a>
                                         <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
                                               onsubmit="return confirm('Are you sure you want to delete/cancel this appointment?');">
                                             @Html.AntiForgeryToken()
-                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                            <button type="submit" class="btn btn-sm btn-danger">@L["Delete"]</button>
                                         </form>
                                     </td>
                                 </tr>

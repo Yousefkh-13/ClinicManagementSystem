@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagementSystem.Areas.Admin.Controllers;
 
@@ -9,15 +10,17 @@ public class AppointmentsController : Controller
     private readonly IRepository<Appointment> _appointmentRepository;
     private readonly IRepository<Patient> _patientRepository;
     private readonly IRepository<Doctor> _doctorRepository;
-
+    private readonly IStringLocalizer<AppointmentsController> _localizer;
     public AppointmentsController(
         IRepository<Appointment> appointmentRepository,
         IRepository<Patient> patientRepository,
-        IRepository<Doctor> doctorRepository)
+        IRepository<Doctor> doctorRepository,
+        IStringLocalizer<AppointmentsController> localizer)
     {
         _appointmentRepository = appointmentRepository;
         _patientRepository = patientRepository;
         _doctorRepository = doctorRepository;
+        _localizer = localizer;
     }
 
     [HttpGet]
@@ -259,6 +262,7 @@ public class AppointmentsController : Controller
 
         ViewBag.Patients = new SelectList(patients, "Id", "FullName", selectedPatientId);
         ViewBag.Doctors = new SelectList(doctors, "Id", "DisplayName", selectedDoctorId);
-        ViewBag.Statuses = new SelectList(new[] { "Scheduled", "Completed", "Cancelled" }, selectedStatus);
+        ViewBag.Statuses = new SelectList(new[] { "Scheduled", "Completed", "Cancelled" }.Select(s => new { Value = s, Text = _localizer[s].Value }),
+    "Value", "Text", selectedStatus);
     }
 }

@@ -1,11 +1,11 @@
 ﻿@model ClinicManagementSystem.Models.Appointment
 
 @{
-    ViewData["Title"] = "Update Appointment";
+    ViewData["Title"] = L["Update Appointment"].Value;
 }
 
 <div class="container-fluid px-4">
-    <h2 class="mt-4 mb-3">Update Appointment</h2>
+    <h2 class="mt-4 mb-3">@L["Update Appointment"]</h2>
 
     <div class="card mb-4">
         <div class="card-body">
@@ -17,26 +17,26 @@
 
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label asp-for="PatientId" class="form-label">Patient</label>
+                        <label asp-for="PatientId" class="form-label">@L["Patient"]</label>
                         <select asp-for="PatientId" asp-items="ViewBag.Patients" class="form-select"></select>
                         <span asp-validation-for="PatientId" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="DoctorId" class="form-label">Doctor</label>
+                        <label asp-for="DoctorId" class="form-label">@L["Doctor"]</label>
                         <select asp-for="DoctorId" asp-items="ViewBag.Doctors" class="form-select"></select>
                         <span asp-validation-for="DoctorId" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="AppointmentDate" class="form-label">Appointment Date & Time</label>
+                        <label asp-for="AppointmentDate" class="form-label">@L["Appointment Date & Time"]</label>
                         <input asp-for="AppointmentDate" type="datetime-local" class="form-control"
                                value="@Model.AppointmentDate.ToString("yyyy-MM-ddTHH:mm")" />
                         <span asp-validation-for="AppointmentDate" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="AppointmentStatus" class="form-label">Status</label>
+                        <label asp-for="AppointmentStatus" class="form-label">@L["Status"]</label>
                         <select asp-for="AppointmentStatus" asp-items="ViewBag.Statuses" class="form-select"></select>
                         <span asp-validation-for="AppointmentStatus" class="text-danger"></span>
                     </div>
@@ -44,14 +44,14 @@
                     <div class="col-12">
                         <div class="form-check mt-2">
                             <input asp-for="IsPaid" class="form-check-input" />
-                            <label asp-for="IsPaid" class="form-check-label">Is Paid</label>
+                            <label asp-for="IsPaid" class="form-check-label">@L["Is Paid"]</label>
                         </div>
                     </div>
                 </div>
 
                 <div class="mt-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-warning">Update</button>
-                    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                    <button type="submit" class="btn btn-warning">@L["Update"]</button>
+                    <a asp-action="Index" class="btn btn-secondary">@L["Back to List"]</a>
                 </div>
             </form>
         </div>
