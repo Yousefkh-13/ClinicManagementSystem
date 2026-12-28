@@ -140,6 +140,8 @@ public class AppointmentsController : Controller
         existing.AppointmentStatus = appointment.AppointmentStatus;
         existing.IsPaid = appointment.IsPaid;
 
+        existing.UpdatedByUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
         var updated = _appointmentRepository.Update(existing);
         if (!updated)
         {
@@ -177,6 +179,7 @@ public class AppointmentsController : Controller
         if (appointment.MedicalRecord is not null)
         {
             appointment.AppointmentStatus = "Cancelled";
+            appointment.UpdatedByUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             _appointmentRepository.Update(appointment);
             await _appointmentRepository.CommitAsync(ct);
             TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Appointment has a medical record, so its status was set to Cancelled instead of deleting."].Value; // [CHG] توحيد مفتاح الخطأ/التحذير مع NotificationConstants
@@ -252,7 +255,6 @@ public class AppointmentsController : Controller
                 FullName = p.FName + " " + p.LName + " (" + p.Phone + ")"
             })
             .ToListAsync(ct);
-
         var doctors = await _doctorRepository.Get(includes: [d => d.User, d => d.Specialty], tracked: false)
             .Select(d => new
             {

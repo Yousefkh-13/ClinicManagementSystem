@@ -210,6 +210,9 @@ public class AppointmentsController(ApplicationDbContext db,
         if (appointment == null) return NotFound();
 
         appointment.AppointmentStatus = AppointmentConstants.Cancelled;
+        
+        appointment.UpdatedByUserId = user.Id;
+
         if (!appointments.Update(appointment) || await appointments.CommitAsync(ct) <= 0)
         {
             TempData["Error"] = localizer["We couldn't cancel your appointment. Please try again."].Value;

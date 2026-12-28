@@ -80,7 +80,7 @@
                                     @appointment.CreatedByUser?.LastName
                                 </td>
 
-                                <td>-</td>
+                                <td>@(appointment.UpdatedByUser is null ? "-" : $"{appointment.UpdatedByUser.FirstName} {appointment.UpdatedByUser.LastName}")</td>
 
                                 <td>
                                     <a class="btn btn-sm btn-info"

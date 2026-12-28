@@ -72,6 +72,11 @@
                 </div>
 
                 <div class="col-md-6 mb-3">
+                    <strong>@L["Updated By"]:</strong>
+                    @(Model.UpdatedByUser is null ? "-" : $"{Model.UpdatedByUser.FirstName} {Model.UpdatedByUser.LastName}")
+                </div>
+
+                <div class="col-md-6 mb-3">
                     <strong>@L["Current Status"]:</strong>
                     @L[Model.AppointmentStatus]
                 </div>

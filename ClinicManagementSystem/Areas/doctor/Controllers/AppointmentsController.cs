@@ -45,7 +45,7 @@ public class AppointmentsController : Controller
         return await _appointmentRepository
             .Get(
                 a => a.DoctorId == doctor.Id && a.AppointmentDate.Date == date.Date,
-                includes: [a => a.Patient, a => a.CreatedByUser],
+                includes: [a => a.Patient, a => a.CreatedByUser, a => a.UpdatedByUser!],
                 tracked: false)
             .OrderBy(a => a.AppointmentDate)
             .ToListAsync(ct);
@@ -80,7 +80,7 @@ public class AppointmentsController : Controller
 
         var appointment = _appointmentRepository.GetOne(
             a => a.Id == id && a.DoctorId == doctor.Id,
-            includes: [a => a.Patient, a => a.CreatedByUser, a => a.MedicalRecord!],
+            includes: [a => a.Patient, a => a.CreatedByUser, a => a.UpdatedByUser!, a => a.MedicalRecord!],
             tracked: false);
 
         if (appointment is null)
@@ -113,6 +113,9 @@ public class AppointmentsController : Controller
         try
         {
             appointment.AppointmentStatus = status;
+            
+            appointment.UpdatedByUserId = _userManager.GetUserId(User);
+
             _appointmentRepository.Update(appointment);
             var saved = await _appointmentRepository.CommitAsync(ct);
 

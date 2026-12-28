@@ -37,6 +37,10 @@
         [ForeignKey("CreatedByUserId")]
         public ApplicationUser CreatedByUser { get; set; } = null!;
 
+        public string? UpdatedByUserId { get; set; }
+
+        [ForeignKey("UpdatedByUserId")]
+        public ApplicationUser? UpdatedByUser { get; set; }
 
         // Navigation Property 
         public MedicalRecord? MedicalRecord { get; set; }
