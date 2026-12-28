@@ -129,6 +129,9 @@
   <data name="Actions" xml:space="preserve">
     <value>إجراءات</value>
   </data>
+  <data name="Activation email resent successfully." xml:space="preserve">
+    <value>تم إعادة إرسال رسالة التفعيل.</value>
+  </data>
   <data name="Active" xml:space="preserve">
     <value>نشط</value>
   </data>
@@ -158,6 +161,15 @@
   </data>
   <data name="Already have an account?" xml:space="preserve">
     <value>لديك حساب بالفعل؟</value>
+  </data>
+  <data name="An unexpected error occurred while creating the doctor." xml:space="preserve">
+    <value>حدث خطأ أثناء إضافة الطبيب.</value>
+  </data>
+  <data name="An unexpected error occurred while deleting the doctor." xml:space="preserve">
+    <value>حدث خطأ أثناء الحذف.</value>
+  </data>
+  <data name="An unexpected error occurred while updating the doctor." xml:space="preserve">
+    <value>حدث خطأ أثناء التعديل.</value>
   </data>
   <data name="Appointment #{0}" xml:space="preserve">
     <value>موعد رقم {0}</value>
@@ -294,6 +306,18 @@
   <data name="Diagnosis" xml:space="preserve">
     <value>التشخيص</value>
   </data>
+  <data name="Doctor Created Successfully. Activation email sent." xml:space="preserve">
+    <value>تمت إضافة الطبيب وإرسال رسالة التفعيل.</value>
+  </data>
+  <data name="Doctor created, but sending the activation email failed. You can resend it from the list." xml:space="preserve">
+    <value>تمت إضافة الطبيب لكن تعذر إرسال رسالة التفعيل.</value>
+  </data>
+  <data name="Doctor creation failed." xml:space="preserve">
+    <value>تعذر إضافة الطبيب.</value>
+  </data>
+  <data name="Doctor Deleted Successfully" xml:space="preserve">
+    <value>تم حذف الطبيب.</value>
+  </data>
   <data name="Doctor Details" xml:space="preserve">
     <value>بيانات الطبيب</value>
   </data>
@@ -302,6 +326,9 @@
   </data>
   <data name="Doctor or specialty" xml:space="preserve">
     <value>طبيب أو تخصص</value>
+  </data>
+  <data name="Doctor Updated Successfully" xml:space="preserve">
+    <value>تم تعديل الطبيب.</value>
   </data>
   <data name="Doctors" xml:space="preserve">
     <value>الأطباء</value>
@@ -354,8 +381,14 @@
   <data name="Enter your email address and we will send you a verification code (OTP) to reset your password." xml:space="preserve">
     <value>أدخل بريدك وسنرسل لك كود تحقق لإعادة تعيين كلمة المرور.</value>
   </data>
+  <data name="Failed to assign Doctor role." xml:space="preserve">
+    <value>تعذر تعيين صلاحية الطبيب.</value>
+  </data>
   <data name="Failed to create account, please try again" xml:space="preserve">
     <value>تعذر إنشاء الحساب، حاول مرة أخرى</value>
+  </data>
+  <data name="Failed to resend activation email. Please try again later." xml:space="preserve">
+    <value>تعذر إرسال رسالة التفعيل.</value>
   </data>
   <data name="Female" xml:space="preserve">
     <value>أنثى</value>
@@ -623,6 +656,9 @@
   </data>
   <data name="This action cannot be undone." xml:space="preserve">
     <value>لا يمكن التراجع عن هذا الإجراء.</value>
+  </data>
+  <data name="This doctor account is already activated." xml:space="preserve">
+    <value>حساب الطبيب مفعل بالفعل.</value>
   </data>
   <data name="This National ID is already registered." xml:space="preserve">
     <value>الرقم القومي مسجل بالفعل.</value>

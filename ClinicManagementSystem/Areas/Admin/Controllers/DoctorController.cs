@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using ClinicManagementSystem.Resources;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagementSystem.Areas.Admin.Controllers;
 
@@ -10,17 +12,24 @@ public class DoctorController : Controller
     private readonly IRepository<Specialty> _specialtyRepository;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IEmailSender _emailSender;
+    private readonly IRepository<Patient> _patientRepository;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
     public DoctorController(
         IRepository<Doctor> doctorRepository,
         IRepository<Specialty> specialtyRepository,
         UserManager<ApplicationUser> userManager,
-        IEmailSender emailSender)
+        IEmailSender emailSender,
+        IRepository<Patient> patientRepository,
+        IStringLocalizer<SharedResource> localizer
+        )
     {
         _doctorRepository = doctorRepository;
         _specialtyRepository = specialtyRepository;
         _userManager = userManager;
         _emailSender = emailSender;
+        _patientRepository = patientRepository;
+        _localizer = localizer;
     }
 
     [HttpGet]
@@ -76,8 +85,8 @@ public class DoctorController : Controller
         if (!roleResult.Succeeded)
         {
             await _userManager.DeleteAsync(user);
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Failed to assign Doctor role.";
-            ModelState.AddModelError(string.Empty, "Failed to assign Doctor role.");
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Failed to assign Doctor role."].Value;
+            ModelState.AddModelError(string.Empty, _localizer["Failed to assign Doctor role."]);
             createDoctorVM.specialties = _specialtyRepository.Get();
             return View(createDoctorVM);
         }
@@ -95,8 +104,8 @@ public class DoctorController : Controller
             if (!doctorResult)
             {
                 await _userManager.DeleteAsync(user);
-                TempData[NotificationConstants.ERROR_NOTIFICATION] = "Doctor creation failed.";
-                ModelState.AddModelError(string.Empty, "Doctor creation failed.");
+                TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Doctor creation failed."].Value;
+                ModelState.AddModelError(string.Empty, _localizer["Doctor creation failed."]);
                 createDoctorVM.specialties = _specialtyRepository.Get();
                 return View(createDoctorVM);
             }
@@ -106,8 +115,8 @@ public class DoctorController : Controller
         catch
         {
             await _userManager.DeleteAsync(user);
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "An unexpected error occurred while creating the doctor.";
-            ModelState.AddModelError(string.Empty, "An unexpected error occurred while creating the doctor.");
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["An unexpected error occurred while creating the doctor."].Value;
+            ModelState.AddModelError(string.Empty, _localizer["An unexpected error occurred while creating the doctor."]);
             createDoctorVM.specialties = _specialtyRepository.Get();
             return View(createDoctorVM);
         }
@@ -115,12 +124,12 @@ public class DoctorController : Controller
         try
         {
             await SendDoctorActivationEmailAsync(user);
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Doctor Created Successfully. Activation email sent.";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Doctor Created Successfully. Activation email sent."].Value;
         }
         catch
         {
             TempData[NotificationConstants.ERROR_NOTIFICATION] =
-                "Doctor created, but sending the activation email failed. You can resend it from the list.";
+                _localizer["Failed to send activation email."].Value;
         }
 
         return RedirectToAction(nameof(Index));
@@ -139,18 +148,18 @@ public class DoctorController : Controller
 
         if (doctor.User.EmailConfirmed)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "This doctor account is already activated.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["This doctor account is already activated."].Value;
             return RedirectToAction(nameof(Index));
         }
 
         try
         {
             await SendDoctorActivationEmailAsync(doctor.User);
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Activation email resent successfully.";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Activation email resent successfully."].Value;
         }
         catch
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Failed to resend activation email. Please try again later.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Failed to resend activation email."].Value;
         }
 
         return RedirectToAction(nameof(Index));
@@ -218,13 +227,13 @@ public class DoctorController : Controller
             doctor.SpecialtyId = updateDoctorVM.SpecialtyId;
 
             await _doctorRepository.CommitAsync();
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Doctor Updated Successfully";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Doctor Updated Successfully"].Value;
             return RedirectToAction(nameof(Index));
         }
         catch
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "An unexpected error occurred while updating the doctor.";
-            ModelState.AddModelError(string.Empty, "An unexpected error occurred while updating the doctor.");
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["An unexpected error occurred while updating the doctor."].Value;
+            ModelState.AddModelError(string.Empty, _localizer["An unexpected error occurred while updating the doctor."]);
             updateDoctorVM.specialties = _specialtyRepository.Get();
             return View(updateDoctorVM);
         }
@@ -244,11 +253,11 @@ public class DoctorController : Controller
         {
             doctor.IsDeleted = true;
             await _doctorRepository.CommitAsync();
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Doctor Deleted Successfully";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Doctor Deleted Successfully"].Value;
         }
         catch
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "An unexpected error occurred while deleting the doctor.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["An unexpected error occurred while deleting the doctor."].Value;
         }
 
         return RedirectToAction(nameof(Index));
@@ -275,7 +284,7 @@ public class DoctorController : Controller
             <p>Please click the link below to activate your account and set your password.</p>
             <a href='{link}'>Activate Account</a>";
 
-        await _emailSender.SendEmailAsync(user.Email!, "Activate Your Doctor Account", body);
+        await _emailSender.SendEmailAsync(user.Email!, _localizer["Activate Your Doctor Account"].Value, body);
     }
 
 }

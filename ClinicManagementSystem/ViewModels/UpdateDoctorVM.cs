@@ -6,12 +6,25 @@ namespace ClinicManagementSystem.ViewModels
     {
         public int Id { get; set; }
         // User Data
+
+        [Required(ErrorMessage = "The {0} field is required."), 
+        Display(Name = "First Name")]
         public string FirstName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "The {0} field is required."), 
+        Display(Name = "Last Name")]
         public string LastName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "The {0} field is required."), 
+        EmailAddress(ErrorMessage = "Please enter a valid email address."), 
+        Display(Name = "Email")]
         public string Email { get; set; } = string.Empty;
 
         // Doctor Data
+        [Display(Name = "Working Hours")]
         public string? WorkingHours { get; set; }
+
+        [Display(Name = "Specialty")]
         public int SpecialtyId { get; set; }
 
         [ValidateNever]
