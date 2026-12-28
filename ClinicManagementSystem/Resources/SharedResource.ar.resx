@@ -516,6 +516,9 @@
   <data name="Don't have an account?" xml:space="preserve">
     <value>ليس لديك حساب؟</value>
   </data>
+  <data name="e.g. Cardiology" xml:space="preserve">
+    <value>مثال: أمراض القلب</value>
+  </data>
   <data name="Edit" xml:space="preserve">
     <value>تعديل</value>
   </data>
@@ -1034,6 +1037,9 @@
   </data>
   <data name="Status" xml:space="preserve">
     <value>الحالة</value>
+  </data>
+  <data name="Sunday-Thursday, 09:00-17:00" xml:space="preserve">
+    <value>الأحد-الخميس، 09:00-17:00</value>
   </data>
   <data name="Symptoms" xml:space="preserve">
     <value>الأعراض</value>
