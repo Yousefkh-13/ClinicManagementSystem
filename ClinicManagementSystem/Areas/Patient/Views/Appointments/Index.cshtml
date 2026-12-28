@@ -8,7 +8,7 @@
 </nav>
 @if (Model.Items.Count == 0)
 {
-    <p class="card">No @L[Model.Tab] appointments.</p>
+    <p class="card">@L["No appointments."]</p>
 }
 <partial name="_Visits" model="Model.Items" />
 @if (Model.Pages > 1)

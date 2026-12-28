@@ -1,18 +1,24 @@
 @model RecordVM
-@{ ViewData["Title"] = "Medical record"; }
+@{
+    var dates = System.Globalization.CultureInfo.CurrentUICulture.Name == "ar"
+        ? new System.Globalization.CultureInfo("ar-EG")
+        : System.Globalization.CultureInfo.CurrentCulture;
+
+    ViewData["Title"] = L["Medical record"].Value;
+}
 <section class="card visit">
     <div>
         <h2>Dr. @Model.DoctorName</h2>
-        <small>Created @Model.CreatedAt.ToString("dd MMM yyyy · h:mm tt") · Appointment #@Model.AppointmentId</small>
+        <small>@L["Created {0}", Model.CreatedAt.ToString("dd MMM yyyy · h:mm tt", dates)] · @L["Appointment #{0}", Model.AppointmentId]</small>
     </div>
-    <button type="button" onclick="window.print()" class="btn btn-outline-primary">Print record</button>
+    <button type="button" onclick="window.print()" class="btn btn-outline-primary">@L["Print record"]</button>
 </section>
 @foreach (var (label,value) in new[] { ("Symptoms", Model.Symptoms), ("Diagnosis", Model.Diagnosis),
     ("Prescription", Model.Prescription), ("Doctor notes", Model.DoctorNotes) })
 {
     <section class="card mb-3">
-        <h2 class="lineup start"><svg class="text-primary"><use href="#file"/></svg>@label</h2>
-        <p class="prose">@(string.IsNullOrWhiteSpace(value) ? "None recorded" : value)</p>
+        <h2 class="lineup start"><svg class="text-primary"><use href="#file" /></svg>@L[label]</h2>
+        <p class="prose">@(string.IsNullOrWhiteSpace(value) ? @L["None recorded"] : value)</p>
     </section>
 }
-<a asp-action="Index" class="btn btn-light">← All records</a>
+<a asp-action="Index" class="btn btn-light">← @L["All records"]</a>

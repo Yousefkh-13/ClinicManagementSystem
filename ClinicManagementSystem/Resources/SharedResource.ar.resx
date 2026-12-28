@@ -129,11 +129,17 @@
   <data name="Age" xml:space="preserve">
     <value>السن</value>
   </data>
+  <data name="All records" xml:space="preserve">
+    <value>كل السجلات</value>
+  </data>
   <data name="All specialties" xml:space="preserve">
     <value>كل التخصصات</value>
   </data>
   <data name="Already have an account?" xml:space="preserve">
     <value>لديك حساب بالفعل؟</value>
+  </data>
+  <data name="Appointment #{0}" xml:space="preserve">
+    <value>موعد رقم {0}</value>
   </data>
   <data name="Back to doctors" xml:space="preserve">
     <value>العودة للأطباء</value>
@@ -204,11 +210,20 @@
   <data name="Create Account" xml:space="preserve">
     <value>إنشاء حساب</value>
   </data>
+  <data name="Created {0}" xml:space="preserve">
+    <value>تاريخ الإنشاء {0}</value>
+  </data>
   <data name="Dashboard" xml:space="preserve">
     <value>الرئيسية</value>
   </data>
   <data name="Date and time (clinic local time)" xml:space="preserve">
     <value>التاريخ والوقت (توقيت العيادة)</value>
+  </data>
+  <data name="Diagnosis" xml:space="preserve">
+    <value>التشخيص</value>
+  </data>
+  <data name="Doctor notes" xml:space="preserve">
+    <value>ملاحظات الطبيب</value>
   </data>
   <data name="Doctor or specialty" xml:space="preserve">
     <value>طبيب أو تخصص</value>
@@ -291,6 +306,9 @@
   <data name="Manage appointment" xml:space="preserve">
     <value>إدارة الموعد</value>
   </data>
+  <data name="Medical record" xml:space="preserve">
+    <value>السجل الطبي</value>
+  </data>
   <data name="Medical records" xml:space="preserve">
     <value>السجلات الطبية</value>
   </data>
@@ -318,11 +336,17 @@
   <data name="No doctors match your search." xml:space="preserve">
     <value>لا يوجد أطباء مطابقون لبحثك.</value>
   </data>
+  <data name="No records yet" xml:space="preserve">
+    <value>لا توجد سجلات بعد</value>
+  </data>
   <data name="No specialties are available right now." xml:space="preserve">
     <value>لا توجد تخصصات متاحة الآن.</value>
   </data>
   <data name="No upcoming appointments" xml:space="preserve">
     <value>لا توجد مواعيد قادمة</value>
+  </data>
+  <data name="None recorded" xml:space="preserve">
+    <value>لا يوجد</value>
   </data>
   <data name="Not specified" xml:space="preserve">
     <value>غير محدد</value>
@@ -360,8 +384,14 @@
   <data name="Please enter and confirm your new password." xml:space="preserve">
     <value>أدخل كلمة المرور الجديدة وأكدها.</value>
   </data>
+  <data name="Prescription" xml:space="preserve">
+    <value>الوصفة الطبية</value>
+  </data>
   <data name="Previous" xml:space="preserve">
     <value>السابق</value>
+  </data>
+  <data name="Print record" xml:space="preserve">
+    <value>طباعة السجل</value>
   </data>
   <data name="Quick actions" xml:space="preserve">
     <value>إجراءات سريعة</value>
@@ -417,6 +447,9 @@
   <data name="Specialty" xml:space="preserve">
     <value>التخصص</value>
   </data>
+  <data name="Symptoms" xml:space="preserve">
+    <value>الأعراض</value>
+  </data>
   <data name="The {0} field is required." xml:space="preserve">
     <value>حقل {0} مطلوب.</value>
   </data>
@@ -455,6 +488,9 @@
   </data>
   <data name="Working hours" xml:space="preserve">
     <value>مواعيد العمل</value>
+  </data>
+  <data name="Your visit records will appear here." xml:space="preserve">
+    <value>سجلات زياراتك هتظهر هنا.</value>
   </data>
   <data name="{0} must be at least {1} characters." xml:space="preserve">
     <value>يجب ألا يقل {0} عن {1} أحرف.</value>
