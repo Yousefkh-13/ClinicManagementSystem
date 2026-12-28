@@ -285,6 +285,12 @@
   <data name="Choose a working day and time before closing." xml:space="preserve">
     <value>اختر يوم عمل ووقتًا قبل الإغلاق.</value>
   </data>
+  <data name="Clinic Management" xml:space="preserve">
+    <value>إدارة العيادة</value>
+  </data>
+  <data name="Clinic Management System" xml:space="preserve">
+    <value>نظام إدارة العيادات</value>
+  </data>
   <data name="Compare doctors, working hours and consultation fees." xml:space="preserve">
     <value>قارن الأطباء ومواعيد العمل وسعر الكشف.</value>
   </data>
@@ -417,6 +423,9 @@
   <data name="Doctor creation failed." xml:space="preserve">
     <value>تعذر إضافة الطبيب.</value>
   </data>
+  <data name="Doctor Dashboard" xml:space="preserve">
+    <value>لوحة تحكم الطبيب</value>
+  </data>
   <data name="Doctor Deleted Successfully" xml:space="preserve">
     <value>تم حذف الطبيب.</value>
   </data>
@@ -428,6 +437,9 @@
   </data>
   <data name="Doctor or specialty" xml:space="preserve">
     <value>طبيب أو تخصص</value>
+  </data>
+  <data name="Doctor Portal" xml:space="preserve">
+    <value>بوابة الطبيب</value>
   </data>
   <data name="Doctor Updated Successfully" xml:space="preserve">
     <value>تم تعديل الطبيب.</value>
@@ -569,6 +581,9 @@
   </data>
   <data name="Last Name" xml:space="preserve">
     <value>اسم العائلة</value>
+  </data>
+  <data name="Logged in as:" xml:space="preserve">
+    <value>مسجل الدخول كـ:</value>
   </data>
   <data name="Login" xml:space="preserve">
     <value>تسجيل الدخول</value>

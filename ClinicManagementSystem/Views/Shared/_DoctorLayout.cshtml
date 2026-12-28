@@ -1,16 +1,25 @@
-﻿
-<!DOCTYPE html>
-<html lang="en">
+﻿<!DOCTYPE html>
+@{
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+}
+<html lang="@culture.TwoLetterISOLanguageName" dir="@(culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
 <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
-    <title>Doctor Dashboard - Clinic Management System</title>
+    <title>@L["Doctor Dashboard"] - @L["Clinic Management System"]</title>
 
     <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
     <link href="~/css/Admin/styles.css" rel="stylesheet" />
+
     <link href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
+
+    @if (culture.TextInfo.IsRightToLeft)
+    {
+        <link href="~/css/Admin/rtl.css" rel="stylesheet" asp-append-version="true" />
+    }
+
 
     <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
 </head>
@@ -20,18 +29,11 @@
     <!-- Top Navbar -->
     <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
 
-        @* <a class="navbar-brand ps-3"
-           asp-area="Doctor"
-           asp-controller="Home"
-           asp-action="Index">
-            Clinic Management
-        </a> *@
-
         <a class="navbar-brand ps-3"
            asp-area="@AreaConstants.DOCTOR_CONSTANT"
            asp-controller="Appointments"
            asp-action="Dashboard">
-            Clinic Management
+            @L["Clinic Management"]
         </a>
 
         <!-- Sidebar Toggle -->
@@ -40,8 +42,10 @@
             <i class="fas fa-bars"></i>
         </button>
 
+        <div class="ms-auto"><partial name="_LanguageSwitcher" /></div>
+
         <!-- User Dropdown -->
-        <ul class="navbar-nav ms-auto me-3 me-lg-4">
+        <ul class="navbar-nav me-3 me-lg-4">
             <li class="nav-item dropdown">
 
                 <a class="nav-link dropdown-toggle"
@@ -62,7 +66,7 @@
                            asp-area="Identity"
                            asp-controller="Profile"
                            asp-action="Index">
-                            Profile
+                            @L["Profile"]
                         </a>
                     </li>
 
@@ -71,18 +75,6 @@
                     </li>
 
                     <li>
-                        @* <form asp-area="Identity"
-                              asp-controller="Account"
-                              asp-action="Logout"
-                              method="post"
-                              class="m-0">
-
-                            <button type="submit" class="dropdown-item">
-                                Logout
-                            </button>
-                        </form> *@
-
-
                         <form asp-area="Identity"
                               asp-controller="Account"
                               asp-action="Logout"
@@ -90,7 +82,7 @@
                               class="m-0">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="dropdown-item">
-                                Logout
+                                @L["Logout"]
                             </button>
                         </form>
 
@@ -116,7 +108,7 @@
                     <div class="nav">
 
                         <div class="sb-sidenav-menu-heading">
-                            Doctor Portal
+                            @L["Doctor Portal"]
                         </div>
 
                         <!-- Dashboard -->
@@ -130,7 +122,7 @@
                                 <i class="fas fa-tachometer-alt"></i>
                             </div>
 
-                            Dashboard
+                            @L["Dashboard"]
                         </a>
 
                         <!-- Appointments -->
@@ -144,7 +136,7 @@
                                 <i class="fas fa-calendar-check"></i>
                             </div>
 
-                            My Appointments
+                            @L["My appointments"]
                         </a>
 
                     </div>
@@ -152,8 +144,8 @@
 
                 <!-- Sidebar Footer -->
                 <div class="sb-sidenav-footer">
-                    <div class="small">Logged in as:</div>
-                    Doctor
+                    <div class="small">@L["Logged in as:"]</div>
+                    @L["Doctor"]
                 </div>
 
             </nav>
@@ -174,7 +166,7 @@
                     <div class="d-flex align-items-center justify-content-between small">
 
                         <div class="text-muted">
-                            Clinic Management System
+                            @L["Clinic Management System"]
                         </div>
 
                     </div>
