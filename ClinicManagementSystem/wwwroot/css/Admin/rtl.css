@@ -39,7 +39,7 @@
     [dir=rtl] .sb-sidenav-toggled #layoutSidenav #layoutSidenav_content {
         margin-right: -225px;
     }
-
+}
     .sb-topnav form .nav-link.text-dark {
         color: white !important;
     }
@@ -54,4 +54,4 @@
         margin-left: 0.5rem;
     }
 
-}
+

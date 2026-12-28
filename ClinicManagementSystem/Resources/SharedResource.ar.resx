@@ -126,11 +126,20 @@
   <data name="Account created successfully, please verify your account" xml:space="preserve">
     <value>تم إنشاء الحساب، أكد بريدك</value>
   </data>
+  <data name="Actions" xml:space="preserve">
+    <value>إجراءات</value>
+  </data>
+  <data name="Add New Patient" xml:space="preserve">
+    <value>إضافة مريض</value>
+  </data>
   <data name="Administration Section" xml:space="preserve">
     <value>قسم الإدارة</value>
   </data>
   <data name="Age" xml:space="preserve">
     <value>السن</value>
+  </data>
+  <data name="All Patients" xml:space="preserve">
+    <value>كل المرضى</value>
   </data>
   <data name="All records" xml:space="preserve">
     <value>كل السجلات</value>
@@ -149,6 +158,9 @@
   </data>
   <data name="Appointment date and time" xml:space="preserve">
     <value>تاريخ و وقت الموعد</value>
+  </data>
+  <data name="Are you sure you want to delete" xml:space="preserve">
+    <value>هل تريد حذف</value>
   </data>
   <data name="Back to doctors" xml:space="preserve">
     <value>العودة للأطباء</value>
@@ -170,6 +182,9 @@
   </data>
   <data name="Browse specialties" xml:space="preserve">
     <value>تصفح التخصصات</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
   </data>
   <data name="Cancel appointment" xml:space="preserve">
     <value>إلغاء الموعد</value>
@@ -210,6 +225,9 @@
   <data name="Confirm cancellation" xml:space="preserve">
     <value>تأكيد الإلغاء</value>
   </data>
+  <data name="Confirm Delete" xml:space="preserve">
+    <value>تأكيد الحذف</value>
+  </data>
   <data name="Confirm Password" xml:space="preserve">
     <value>تأكيد كلمة المرور</value>
   </data>
@@ -230,6 +248,12 @@
   </data>
   <data name="Date and time (clinic local time)" xml:space="preserve">
     <value>التاريخ والوقت (توقيت العيادة)</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Delete Patient" xml:space="preserve">
+    <value>حذف المريض</value>
   </data>
   <data name="Diagnosis" xml:space="preserve">
     <value>التشخيص</value>
@@ -360,6 +384,9 @@
   <data name="No doctors match your search." xml:space="preserve">
     <value>لا يوجد أطباء مطابقون لبحثك.</value>
   </data>
+  <data name="No patients found." xml:space="preserve">
+    <value>لا يوجد مرضى.</value>
+  </data>
   <data name="No records yet" xml:space="preserve">
     <value>لا توجد سجلات بعد</value>
   </data>
@@ -407,6 +434,9 @@
   </data>
   <data name="Patients" xml:space="preserve">
     <value>المرضى</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>الموبايل</value>
   </data>
   <data name="Please enter a valid email address." xml:space="preserve">
     <value>من فضلك أدخل بريدًا إلكترونيًا صحيحًا.</value>
@@ -456,6 +486,12 @@
   <data name="Search by name or specialty" xml:space="preserve">
     <value>ابحث بالاسم أو التخصص</value>
   </data>
+  <data name="Search by National ID or phone" xml:space="preserve">
+    <value>ابحث بالرقم القومي أو الموبايل</value>
+  </data>
+  <data name="Search Patients" xml:space="preserve">
+    <value>البحث عن مريض</value>
+  </data>
   <data name="Select gender" xml:space="preserve">
     <value>اختر النوع</value>
   </data>
@@ -492,6 +528,9 @@
   <data name="The {0} field is required." xml:space="preserve">
     <value>حقل {0} مطلوب.</value>
   </data>
+  <data name="This action cannot be undone." xml:space="preserve">
+    <value>لا يمكن التراجع عن هذا الإجراء.</value>
+  </data>
   <data name="This time is unavailable for you or the doctor. Choose another time." xml:space="preserve">
     <value>هذا الوقت غير متاح، اختر وقتًا آخر.</value>
   </data>
@@ -503,6 +542,9 @@
   </data>
   <data name="Upcoming" xml:space="preserve">
     <value>القادمة</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>تعديل</value>
   </data>
   <data name="Username" xml:space="preserve">
     <value>اسم المستخدم</value>
