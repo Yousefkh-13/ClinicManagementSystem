@@ -1,5 +1,7 @@
 ﻿using ClinicManagementSystem.Helpers;
 using Microsoft.AspNetCore.Authorization;
+using ClinicManagementSystem.Resources;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagementSystem.Areas.Admin.Controllers;
 
@@ -10,15 +12,17 @@ public class MedicalRecordsController : Controller
     private readonly IRepository<MedicalRecord> _medicalRecordRepository;
     private readonly IRepository<Appointment> _appointmentRepository;
     private readonly ClinicAccessHelper _accessHelper;
-
+    private readonly IStringLocalizer<SharedResource> _localizer;
     public MedicalRecordsController(
         IRepository<MedicalRecord> medicalRecordRepository,
         IRepository<Appointment> appointmentRepository,
-        ClinicAccessHelper accessHelper)
+        ClinicAccessHelper accessHelper,
+        IStringLocalizer<SharedResource> localizer)
     {
         _medicalRecordRepository = medicalRecordRepository;
         _appointmentRepository = appointmentRepository;
         _accessHelper = accessHelper;
+        _localizer = localizer;
     }
 
     [HttpGet]
@@ -80,7 +84,7 @@ public class MedicalRecordsController : Controller
 
         if (appointment is null)
         {
-            ModelState.AddModelError(nameof(MedicalRecord.AppointmentId), "Selected appointment does not exist.");
+            ModelState.AddModelError(nameof(MedicalRecord.AppointmentId), _localizer["Selected appointment does not exist."]);
         }
         else if (!await _accessHelper.CanAccessAppointmentAsync(User, appointment, ct))
         {
@@ -93,7 +97,7 @@ public class MedicalRecordsController : Controller
 
         if (existingRecord is not null)
         {
-            ModelState.AddModelError(nameof(MedicalRecord.AppointmentId), "This appointment already has a medical record.");
+            ModelState.AddModelError(nameof(MedicalRecord.AppointmentId), _localizer["This appointment already has a medical record."]);
         }
 
         if (!ModelState.IsValid)
@@ -107,7 +111,7 @@ public class MedicalRecordsController : Controller
         var created = await _medicalRecordRepository.CreateAsync(model, ct);
         if (!created)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not create the medical record.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Could not create the medical record."].Value;
             await PopulateAppointmentsDropDownAsync(model.AppointmentId, ct);
             return View(model);
         }
@@ -115,12 +119,12 @@ public class MedicalRecordsController : Controller
         var savedRows = await _medicalRecordRepository.CommitAsync(ct);
         if (savedRows <= 0)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not save the medical record to the database.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Could not save the medical record to the database."].Value;
             await PopulateAppointmentsDropDownAsync(model.AppointmentId, ct);
             return View(model);
         }
 
-        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Medical record created successfully";
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Medical record created successfully"].Value;
         return RedirectToAction(nameof(Index));
     }
 
@@ -173,7 +177,7 @@ public class MedicalRecordsController : Controller
             var newAppointment = _appointmentRepository.GetOne(a => a.Id == model.AppointmentId, tracked: false);
             if (newAppointment is null)
             {
-                ModelState.AddModelError(nameof(MedicalRecord.AppointmentId), "Selected appointment does not exist.");
+                ModelState.AddModelError(nameof(MedicalRecord.AppointmentId), _localizer["Selected appointment does not exist."]);
                 await PopulateAppointmentsDropDownAsync(model.AppointmentId, ct);
                 return View(model);
             }
@@ -191,7 +195,7 @@ public class MedicalRecordsController : Controller
         var updated = _medicalRecordRepository.Update(existingRecord);
         if (!updated)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not update the medical record.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Could not update the medical record."].Value;
             await PopulateAppointmentsDropDownAsync(model.AppointmentId, ct);
             return View(model);
         }
@@ -199,12 +203,12 @@ public class MedicalRecordsController : Controller
         var savedRows = await _medicalRecordRepository.CommitAsync(ct);
         if (savedRows <= 0)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not save medical record changes.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Could not save medical record changes."].Value;
             await PopulateAppointmentsDropDownAsync(model.AppointmentId, ct);
             return View(model);
         }
 
-        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Medical record updated successfully";
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Medical record updated successfully"].Value;
         return RedirectToAction(nameof(Index));
     }
 
@@ -226,18 +230,18 @@ public class MedicalRecordsController : Controller
         var deleted = _medicalRecordRepository.Delete(record);
         if (!deleted)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not delete the medical record.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Could not delete the medical record."].Value;
             return RedirectToAction(nameof(Index));
         }
 
         var savedRows = await _medicalRecordRepository.CommitAsync(ct);
         if (savedRows <= 0)
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Unable to delete the medical record.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Unable to delete the medical record."].Value;
             return RedirectToAction(nameof(Index));
         }
 
-        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Medical record deleted successfully";
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Medical record deleted successfully"].Value;
         return RedirectToAction(nameof(Index));
     }
 
