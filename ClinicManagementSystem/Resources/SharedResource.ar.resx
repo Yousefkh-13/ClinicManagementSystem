@@ -186,6 +186,12 @@
   <data name="An unexpected error occurred while deleting the doctor." xml:space="preserve">
     <value>حدث خطأ أثناء الحذف.</value>
   </data>
+  <data name="An unexpected error occurred while saving the medical record." xml:space="preserve">
+    <value>حدث خطأ غير متوقع أثناء حفظ السجل الطبي.</value>
+  </data>
+  <data name="An unexpected error occurred while updating status." xml:space="preserve">
+    <value>حدث خطأ غير متوقع أثناء تحديث الحالة.</value>
+  </data>
   <data name="An unexpected error occurred while updating the doctor." xml:space="preserve">
     <value>حدث خطأ أثناء التعديل.</value>
   </data>
@@ -227,6 +233,9 @@
   </data>
   <data name="Appointment Information" xml:space="preserve">
     <value>بيانات الموعد</value>
+  </data>
+  <data name="Appointment status updated successfully." xml:space="preserve">
+    <value>تم تحديث حالة الموعد.</value>
   </data>
   <data name="Appointment updated successfully" xml:space="preserve">
     <value>تم تعديل الموعد</value>
@@ -366,8 +375,14 @@
   <data name="Could not save the medical record to the database." xml:space="preserve">
     <value>تعذر حفظ السجل الطبي في قاعدة البيانات.</value>
   </data>
+  <data name="Could not save the medical record." xml:space="preserve">
+    <value>تعذر حفظ السجل الطبي.</value>
+  </data>
   <data name="Could not save the patient to the database." xml:space="preserve">
     <value>تعذر حفظ المريض.</value>
+  </data>
+  <data name="Could not update appointment status." xml:space="preserve">
+    <value>تعذر تحديث حالة الموعد.</value>
   </data>
   <data name="Could not update the appointment." xml:space="preserve">
     <value>تعذر تعديل الموعد.</value>
@@ -591,6 +606,9 @@
   <data name="Inactive" xml:space="preserve">
     <value>غير نشط</value>
   </data>
+  <data name="Invalid appointment status." xml:space="preserve">
+    <value>حالة الموعد غير صحيحة.</value>
+  </data>
   <data name="Invalid OTP" xml:space="preserve">
     <value>كود التحقق غير صحيح</value>
   </data>
@@ -638,6 +656,9 @@
   </data>
   <data name="Medical Record Details" xml:space="preserve">
     <value>تفاصيل السجل الطبي</value>
+  </data>
+  <data name="Medical record saved successfully." xml:space="preserve">
+    <value>تم حفظ السجل الطبي.</value>
   </data>
   <data name="Medical record updated successfully" xml:space="preserve">
     <value>تم تعديل السجل الطبي</value>

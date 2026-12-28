@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using ClinicManagementSystem.Resources;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagementSystem.Areas.doctor.Controllers;
 
@@ -10,17 +12,19 @@ public class AppointmentsController : Controller
     private readonly IRepository<Doctor> _doctorRepository;
     private readonly IRepository<Appointment> _appointmentRepository;
     private readonly IRepository<MedicalRecord> _medicalRecordRepository;
-
+    private readonly IStringLocalizer<SharedResource> _localizer;
     public AppointmentsController(
         UserManager<ApplicationUser> userManager,
         IRepository<Doctor> doctorRepository,
         IRepository<Appointment> appointmentRepository,
-        IRepository<MedicalRecord> medicalRecordRepository)
+        IRepository<MedicalRecord> medicalRecordRepository,
+        IStringLocalizer<SharedResource> localizer)
     {
         _userManager = userManager;
         _doctorRepository = doctorRepository;
         _appointmentRepository = appointmentRepository;
         _medicalRecordRepository = medicalRecordRepository;
+        _localizer = localizer;
     }
 
     private async Task<Doctor?> GetCurrentDoctorAsync()
@@ -91,7 +95,7 @@ public class AppointmentsController : Controller
     {
         if (string.IsNullOrWhiteSpace(status) || !AppointmentConstants.AllowedStatuses.Contains(status))
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "Invalid appointment status.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Invalid appointment status."].Value;
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -114,15 +118,15 @@ public class AppointmentsController : Controller
 
             if (saved <= 0)
             {
-                TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not update appointment status.";
+                TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Could not update appointment status."].Value;
                 return RedirectToAction(nameof(Details), new { id = appointment.Id });
             }
 
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Appointment status updated successfully.";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Appointment status updated successfully."].Value;
         }
         catch
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "An unexpected error occurred while updating status.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["An unexpected error occurred while updating status."].Value;
         }
 
         return RedirectToAction(nameof(Details), new { id = appointment.Id });
@@ -167,15 +171,15 @@ public class AppointmentsController : Controller
             var saved = await _medicalRecordRepository.CommitAsync(ct);
             if (saved <= 0)
             {
-                TempData[NotificationConstants.ERROR_NOTIFICATION] = "Could not save the medical record.";
+                TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Could not save the medical record."].Value;
                 return RedirectToAction(nameof(Details), new { id = appointment.Id });
             }
 
-            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = "Medical record saved successfully.";
+            TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Medical record saved successfully."].Value;
         }
         catch
         {
-            TempData[NotificationConstants.ERROR_NOTIFICATION] = "An unexpected error occurred while saving the medical record.";
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["An unexpected error occurred while saving the medical record."].Value;
         }
 
         return RedirectToAction(nameof(Details), new { id = appointment.Id });
