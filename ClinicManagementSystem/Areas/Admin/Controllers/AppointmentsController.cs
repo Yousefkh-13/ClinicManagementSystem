@@ -27,7 +27,7 @@ public class AppointmentsController : Controller
     public async Task<IActionResult> Index(CancellationToken ct = default)
     {
         var appointments = await _appointmentRepository.Get(
-                includes: [a => a.Patient, a => a.Doctor, a => a.CreatedByUser, a => a.MedicalRecord!],
+                includes: [a => a.Patient, a => a.Doctor, a => a.Doctor.User, a => a.CreatedByUser, a => a.MedicalRecord!],
                 tracked: false,
                 ignoreFilters: true)
             .OrderByDescending(a => a.AppointmentDate)

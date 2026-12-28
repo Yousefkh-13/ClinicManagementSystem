@@ -516,6 +516,9 @@
   <data name="Don't have an account?" xml:space="preserve">
     <value>ليس لديك حساب؟</value>
   </data>
+  <data name="Dr." xml:space="preserve">
+    <value>د.</value>
+  </data>
   <data name="e.g. Cardiology" xml:space="preserve">
     <value>مثال: أمراض القلب</value>
   </data>

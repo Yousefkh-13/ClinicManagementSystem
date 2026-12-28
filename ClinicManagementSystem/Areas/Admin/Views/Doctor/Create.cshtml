@@ -50,7 +50,7 @@
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
                         <label asp-for="WorkingHours" class="form-label">@L["Working hours"]</label>
-                        <input class="form-control" asp-for="WorkingHours" placeholder="Sunday-Thursday, 09:00-17:00" />
+                        <input class="form-control" asp-for="WorkingHours" placeholder="@L["Sunday-Thursday, 09:00-17:00"]" />
                         <span asp-validation-for="WorkingHours" class="text-danger small"></span>
                     </div>
 

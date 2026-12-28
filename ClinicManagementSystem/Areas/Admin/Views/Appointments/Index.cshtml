@@ -52,8 +52,7 @@
                                     <td>
                                         @if (item.Doctor?.User is not null)
                                         {
-                                            <span>Dr. @item.Doctor.User.FirstName @item.Doctor.User.LastName</span>
-                                            @if (item.Doctor.IsDeleted)
+                                            <span>@L["Dr."] @item.Doctor.User.FirstName @item.Doctor.User.LastName</span>                                            @if (item.Doctor.IsDeleted)
                                             {
                                                 <span class="badge bg-secondary ms-1">@L["Inactive"]</span>
                                             }
