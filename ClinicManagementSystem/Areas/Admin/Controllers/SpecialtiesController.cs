@@ -1,6 +1,8 @@
 ﻿using ClinicManagementSystem.Repositories;
 using ClinicManagementSystem.Repositories.IRepositories;
+using ClinicManagementSystem.Resources;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicManagementSystem.Areas.Admin.Controllers;
 
@@ -9,17 +11,22 @@ namespace ClinicManagementSystem.Areas.Admin.Controllers;
 public class SpecialtiesController : Controller
 {
     private readonly IRepository<Specialty> _repository;
-    public SpecialtiesController(IRepository<Specialty> repository)
+    private readonly IStringLocalizer<SharedResource> _localizer;
+
+    public SpecialtiesController(IRepository<Specialty> repository, 
+        IStringLocalizer<SharedResource> localizer)
     {
         _repository = repository;
+        _localizer = localizer;
     }
+
+
     [HttpGet]
     public IActionResult Index()
     {
         var specialties = _repository.Get();
         return View(specialties);
     }
-
 
     [HttpGet]
     public IActionResult Create()
@@ -37,7 +44,7 @@ public class SpecialtiesController : Controller
         var checkName = _repository.GetOne(e => e.Name.ToLower().Trim() == specialty.Name.ToLower().Trim());
         if (checkName is not null)
         {
-            ModelState.AddModelError("Name", "This specialty already exists.");
+            ModelState.AddModelError("Name", _localizer["This specialty already exists."]);
             return View(specialty);
         }
 
@@ -48,7 +55,7 @@ public class SpecialtiesController : Controller
             return BadRequest();
 
         await _repository.CommitAsync(ct);
-        TempData["Success"] = "Specialty created successfully.";
+        TempData["Success"] = _localizer["Specialty created successfully."].Value;
         return RedirectToAction(nameof(Index));
     }
 
@@ -79,7 +86,7 @@ public class SpecialtiesController : Controller
 
         if (checkName is not null)
         {
-            ModelState.AddModelError("Name", "This specialty already exists.");
+            ModelState.AddModelError("Name", _localizer["This specialty already exists."]);
             return View(specialty);
         }
 
@@ -94,7 +101,7 @@ public class SpecialtiesController : Controller
         specialtyInDb.IsActive = specialty.IsActive;
 
         await _repository.CommitAsync(ct);
-        TempData["Success"] = "Specialty updated successfully.";
+        TempData["Success"] = _localizer["Specialty updated successfully."].Value;
         return RedirectToAction(nameof(Index));
     }
 
@@ -111,7 +118,7 @@ public class SpecialtiesController : Controller
 
         await _repository.CommitAsync(ct);
 
-        TempData["Success"] = "Specialty status updated successfully.";
+        TempData["Success"] = _localizer["Specialty status updated successfully."].Value;
 
         return RedirectToAction(nameof(Index));
     }

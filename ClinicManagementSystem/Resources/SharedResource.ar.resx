@@ -663,8 +663,17 @@
   <data name="Specialty" xml:space="preserve">
     <value>التخصص</value>
   </data>
+  <data name="Specialty created successfully." xml:space="preserve">
+    <value>تمت إضافة التخصص.</value>
+  </data>
   <data name="Specialty Details" xml:space="preserve">
     <value>بيانات التخصص</value>
+  </data>
+  <data name="Specialty status updated successfully." xml:space="preserve">
+    <value>تم تغيير حالة التخصص.</value>
+  </data>
+  <data name="Specialty updated successfully." xml:space="preserve">
+    <value>تم تعديل التخصص.</value>
   </data>
   <data name="Status" xml:space="preserve">
     <value>الحالة</value>
@@ -686,6 +695,9 @@
   </data>
   <data name="This National ID is already registered." xml:space="preserve">
     <value>الرقم القومي مسجل بالفعل.</value>
+  </data>
+  <data name="This specialty already exists." xml:space="preserve">
+    <value>التخصص موجود بالفعل.</value>
   </data>
   <data name="This time is unavailable for you or the doctor. Choose another time." xml:space="preserve">
     <value>هذا الوقت غير متاح، اختر وقتًا آخر.</value>
