@@ -129,6 +129,9 @@
   <data name="Actions" xml:space="preserve">
     <value>إجراءات</value>
   </data>
+  <data name="Activate Your Doctor Account" xml:space="preserve">
+    <value>فعّل حساب الطبيب</value>
+  </data>
   <data name="Activation email resent successfully." xml:space="preserve">
     <value>تم إعادة إرسال رسالة التفعيل.</value>
   </data>
@@ -228,6 +231,9 @@
   <data name="Change your password" xml:space="preserve">
     <value>غيّر كلمة المرور</value>
   </data>
+  <data name="Checkup Price" xml:space="preserve">
+    <value>سعر الكشف</value>
+  </data>
   <data name="Choose a date and time" xml:space="preserve">
     <value>اختر التاريخ والوقت</value>
   </data>
@@ -284,6 +290,9 @@
   </data>
   <data name="Create Doctor" xml:space="preserve">
     <value>إضافة طبيب</value>
+  </data>
+  <data name="Create Specialty" xml:space="preserve">
+    <value>إضافة تخصص</value>
   </data>
   <data name="Created {0}" xml:space="preserve">
     <value>تاريخ الإنشاء {0}</value>
@@ -387,7 +396,13 @@
   <data name="Failed to create account, please try again" xml:space="preserve">
     <value>تعذر إنشاء الحساب، حاول مرة أخرى</value>
   </data>
+  <data name="Failed to resend activation email." xml:space="preserve">
+    <value>تعذر إعادة إرسال رسالة التفعيل.</value>
+  </data>
   <data name="Failed to resend activation email. Please try again later." xml:space="preserve">
+    <value>تعذر إرسال رسالة التفعيل.</value>
+  </data>
+  <data name="Failed to send activation email." xml:space="preserve">
     <value>تعذر إرسال رسالة التفعيل.</value>
   </data>
   <data name="Female" xml:space="preserve">
@@ -422,6 +437,9 @@
   </data>
   <data name="If this email needs confirmation, we sent you a link" xml:space="preserve">
     <value>إذا كان البريد يحتاج تأكيد فقد أرسلنا رابطًا</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>غير نشط</value>
   </data>
   <data name="Invalid OTP" xml:space="preserve">
     <value>كود التحقق غير صحيح</value>
@@ -597,6 +615,9 @@
   <data name="Save Patient" xml:space="preserve">
     <value>حفظ</value>
   </data>
+  <data name="Save Specialty" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
   <data name="Scheduled" xml:space="preserve">
     <value>مجدول</value>
   </data>
@@ -642,6 +663,9 @@
   <data name="Specialty" xml:space="preserve">
     <value>التخصص</value>
   </data>
+  <data name="Specialty Details" xml:space="preserve">
+    <value>بيانات التخصص</value>
+  </data>
   <data name="Status" xml:space="preserve">
     <value>الحالة</value>
   </data>
@@ -686,6 +710,9 @@
   </data>
   <data name="Update Patient" xml:space="preserve">
     <value>تعديل مريض</value>
+  </data>
+  <data name="Update Specialty" xml:space="preserve">
+    <value>تعديل التخصص</value>
   </data>
   <data name="Username" xml:space="preserve">
     <value>اسم المستخدم</value>

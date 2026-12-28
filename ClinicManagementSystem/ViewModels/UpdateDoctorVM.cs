@@ -21,7 +21,7 @@ namespace ClinicManagementSystem.ViewModels
         public string Email { get; set; } = string.Empty;
 
         // Doctor Data
-        [Display(Name = "Working Hours")]
+        [Display(Name = "Working hours")]
         public string? WorkingHours { get; set; }
 
         [Display(Name = "Specialty")]

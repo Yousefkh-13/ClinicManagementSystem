@@ -1,16 +1,19 @@
 ﻿@model Specialty
+@{
+    ViewData["Title"] = L["Create Specialty"].Value;
+}
 <div class="container-fluid px-4">
     <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
-        <h1 class="h3 m-0">Create Specialty</h1>
+        <h1 class="h3 m-0">@L["Create Specialty"]</h1>
         <a asp-area="Admin" asp-controller="Specialties" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-            <i class="fas fa-arrow-left me-1"></i> Back to List
+            <i class="fas fa-arrow-left me-1"></i> @L["Back to List"]
         </a>
     </div>
 
     <div class="card mb-4">
         <div class="card-header">
             <i class="fas fa-stethoscope me-1"></i>
-            <span>Specialty Details</span>
+            <span>@L["Specialty Details"]</span>
         </div>
         <div class="card-body">
             <form method="post">
@@ -18,33 +21,33 @@
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label asp-for="Name" class="form-label">Name</label>
+                        <label asp-for="Name" class="form-label">@L["Name"]</label>
                         <input class="form-control" asp-for="Name" placeholder="e.g. Cardiology" />
                         <span asp-validation-for="Name" class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="CheckupPrice" class="form-label">Checkup Price</label>
+                        <label asp-for="CheckupPrice" class="form-label">@L["Checkup Price"]</label>
                         <input class="form-control" asp-for="CheckupPrice" placeholder="0.00" />
                         <span asp-validation-for="CheckupPrice" class="text-danger small"></span>
                     </div>
                 </div>
 
                 <div class="mb-4">
-                    <label asp-for="IsActive" class="form-label">Status</label>
+                    <label asp-for="IsActive" class="form-label">@L["Status"]</label>
                     <select class="form-select" asp-for="IsActive">
-                        <option value="true">Active</option>
-                        <option value="false">Inactive</option>
+                        <option value="true">@L["Active"]</option>
+                        <option value="false">@L["Inactive"]</option>
                     </select>
                     <span asp-validation-for="IsActive" class="text-danger small"></span>
                 </div>
 
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary btn-sm px-3">
-                        <i class="fas fa-check me-1"></i> Save Specialty
+                        <i class="fas fa-check me-1"></i> @L["Save Specialty"]
                     </button>
                     <a asp-area="Admin" asp-controller="Specialties" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-                        Cancel
+                        @L["Cancel"]
                     </a>
                 </div>
             </form>

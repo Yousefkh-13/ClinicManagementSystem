@@ -1,37 +1,39 @@
 ﻿@model Specialty
+@{
+    ViewData["Title"] = L["Update Specialty"].Value;
+}
+
 <div class="container">
 
     <div class="row">
-        <div class="my-2 display-4">Update Specialty</div>
+        <div class="my-2 display-4">@L["Update Specialty"]</div>
     </div>
 
     <div class="row">
         <form method="post">
             <input type="hidden" asp-for="Id" />
             <div class="mb-3">
-                <label asp-for="Name" class="form-label">Name</label>
+                <label asp-for="Name" class="form-label">@L["Name"]</label>
                 <input class="form-control" asp-for="Name">
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="CheckupPrice" class="form-label">Checkup Price</label>
+                <label asp-for="CheckupPrice" class="form-label">@L["Checkup Price"]</label>
                 <input class="form-control" asp-for="CheckupPrice">
                 <span asp-validation-for="CheckupPrice" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="IsActive" class="form-label">IsActive</label>
+                <label asp-for="IsActive" class="form-label">@L["Status"]</label>
                 <select class="form-select" asp-for="IsActive">
-                    <option value="true">true</option>
-                    <option value="false">false</option>
+                    <option value="true">@L["Active"]</option>
+                    <option value="false">@L["Inactive"]</option>
                 </select>
                 <span asp-validation-for="IsActive" class="text-danger"></span>
             </div>
 
-
-               
-            <button type="submit" class="btn btn-primary">Submit</button>
+            <button type="submit" class="btn btn-primary">@L["Update"]</button>
         </form>
     </div>
 </div>

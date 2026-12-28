@@ -27,7 +27,7 @@ public class CreateDoctorVM
 
 
     // Doctor Data
-    [Display(Name = "Working Hours")]
+    [Display(Name = "Working hours")]
     public string? WorkingHours { get; set; }
 
     [Display(Name = "Specialty")]
