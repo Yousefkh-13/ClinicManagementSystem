@@ -11289,3 +11289,6 @@ body {
 .validation-summary-valid {
     display: none;
 }
+.sb-topnav form .nav-link {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
