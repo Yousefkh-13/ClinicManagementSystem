@@ -57,6 +57,24 @@
                             <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
                         </div>
 
+                        <div class="form-check mb-3">
+                            <input asp-for="IsExistingPatient" class="form-check-input" />
+                            <label asp-for="IsExistingPatient" class="form-check-label"></label>
+                        </div>
+
+                        <div id="patientFields" class="@(Model?.IsExistingPatient == true ? "" : "d-none")">
+                            <div class="mb-3">
+                                <label asp-for="NationalId" class="form-label"></label>
+                                <input asp-for="NationalId" class="form-control" />
+                                <span asp-validation-for="NationalId" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Phone" class="form-label"></label>
+                                <input asp-for="Phone" class="form-control" />
+                                <span asp-validation-for="Phone" class="text-danger"></span>
+                            </div>
+                        </div>
+
                         <button type="submit" class="btn btn-primary w-100">@L["Register"]</button>
                     </form>
 
@@ -74,4 +92,10 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.getElementById('IsExistingPatient').addEventListener('change', function () {
+            document.getElementById('patientFields').classList.toggle('d-none', !this.checked);
+        });
+    </script>
 }

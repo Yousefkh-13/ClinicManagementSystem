@@ -1,7 +1,7 @@
 ﻿using ClinicManagementSystem.Helpers;
-using System.Security.Cryptography;
 using ClinicManagementSystem.Resources;
 using Microsoft.Extensions.Localization;
+using System.Security.Cryptography;
 
 namespace ClinicManagementSystem.Areas.Identity.Controllers
 {
@@ -14,7 +14,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         private readonly IEmailSender _emailSender;
         private readonly PasswordResetCookieHelper _passwordResetCookieHelper;
         private readonly IStringLocalizer<SharedResource> _localizer;
-
+        private readonly IRepository<Patient> _patientRepository;
 
 
         public AccountController(
@@ -23,7 +23,8 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             IRepository<ApplicationUserOTP> applicationUserOTPRepository,
             IEmailSender emailSender,
             PasswordResetCookieHelper passwordResetCookieHelper,
-            IStringLocalizer<SharedResource> localizer
+            IStringLocalizer<SharedResource> localizer,
+            IRepository<Patient> patientRepository
             )
         {
             _userManager = userManager;
@@ -32,6 +33,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             _emailSender = emailSender;
             _passwordResetCookieHelper = passwordResetCookieHelper;
             _localizer = localizer;
+            _patientRepository = patientRepository;
         }
 
         private async Task<IActionResult?> RedirectIfAuthenticatedAsync()
@@ -64,6 +66,11 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
             if (!ModelState.IsValid)
                 return View(registerVM);
 
+            // Validate existing patient information if the user indicates they are an existing patient
+            if (registerVM.IsExistingPatient &&
+                (string.IsNullOrWhiteSpace(registerVM.NationalId) || string.IsNullOrWhiteSpace(registerVM.Phone)))
+                ModelState.AddModelError(string.Empty, _localizer["Enter your national ID and phone number."]);
+
             ApplicationUser user = registerVM.Adapt<ApplicationUser>();
 
             var result = await _userManager.CreateAsync(user, registerVM.Password);
@@ -84,6 +91,17 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
                 await _userManager.DeleteAsync(user);
                 ModelState.AddModelError(string.Empty, _localizer["Failed to create account, please try again"]);
                 return View(registerVM);
+            }
+
+            // If the user is an existing patient, attempt to find the patient record and add a claim for pending patient ID
+            if (registerVM.IsExistingPatient)
+            {
+                var nationalId = registerVM.NationalId!.Trim();
+                var phone = registerVM.Phone!.Trim();
+                var patient = _patientRepository.GetOne(p => p.NationalId == nationalId && p.Phone == phone, tracked: false);
+
+                if (patient is not null)
+                    await _userManager.AddClaimAsync(user, new Claim(PatientClaimConstants.PENDING_PATIENT_ID, patient.Id.ToString()));
             }
 
             {
@@ -111,9 +129,28 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
                 TempData[NotificationConstants.ERROR_NOTIFICATION] = String.Join(", ", result.Errors.Select(e => e.Description));
             else
             {
+                await ActivatePatientLinkAsync(user);
                 TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Email confirmed, you can now login"].Value;
             }
             return RedirectToAction(nameof(Login));
+        }
+
+        // If the user has a pending patient ID claim,
+        // this method will activate the patient link by adding a patient ID claim and a records locked claim,
+        // and removing the pending patient ID claim.
+        private async Task ActivatePatientLinkAsync(ApplicationUser user)
+        {
+            var pending = (await _userManager.GetClaimsAsync(user))
+                .FirstOrDefault(c => c.Type == PatientClaimConstants.PENDING_PATIENT_ID);
+            if (pending is null) return;
+
+            var link = new Claim(PatientClaimConstants.PATIENT_ID, pending.Value);
+            var owners = await _userManager.GetUsersForClaimAsync(link);
+
+            if (owners.Count == 0)
+                await _userManager.AddClaimsAsync(user, [link, new Claim(PatientClaimConstants.RECORDS_LOCKED, "true")]);
+
+            await _userManager.RemoveClaimAsync(user, pending);
         }
 
         [HttpGet]

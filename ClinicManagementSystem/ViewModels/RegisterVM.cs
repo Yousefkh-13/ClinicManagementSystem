@@ -39,4 +39,16 @@ public class RegisterVM
     [DataType(DataType.Password)]
     [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
     public string ConfirmPassword { get; set; } = string.Empty;
+
+
+    [Display(Name = "I am already a patient at the clinic")]
+    public bool IsExistingPatient { get; set; }
+
+    [RegularExpression(@"^[0-9]{14}$", ErrorMessage = "Enter the 14 digits of your national ID.")]
+    [Display(Name = "National ID")]
+    public string? NationalId { get; set; }
+
+    [Phone(ErrorMessage = "Please enter a valid phone number.")]
+    [Display(Name = "Phone")]
+    public string? Phone { get; set; }
 }

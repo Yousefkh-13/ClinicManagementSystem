@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 namespace ClinicManagementSystem.Areas.Identity.Controllers
 {
 
+    [Authorize]
     [Area(AreaConstants.IDENTITY_CONSTANT)]
     public class ProfileController : Controller
     {

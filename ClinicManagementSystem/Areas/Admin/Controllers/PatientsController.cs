@@ -1,5 +1,6 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using ClinicManagementSystem.Data;
 using ClinicManagementSystem.Resources;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Localization;
 namespace ClinicManagementSystem.Areas.Admin.Controllers;
 
@@ -9,17 +10,22 @@ public class PatientsController : Controller
 {
     private readonly IRepository<Patient> _patientRepository;
     private readonly IStringLocalizer<SharedResource> _localizer;
-
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ApplicationDbContext _context;
 
     public PatientsController(IRepository<Patient> patientRepository,
-        IStringLocalizer<SharedResource> localizer)
+        IStringLocalizer<SharedResource> localizer,
+        UserManager<ApplicationUser> userManager,
+        ApplicationDbContext context)
     {
         _patientRepository = patientRepository;
         _localizer = localizer;
+        _userManager = userManager;
+        _context = context;
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? searchString, int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(string? searchString, string? sortOrder, int page = 1, CancellationToken ct = default)
     {
         int pageSize = 10;
 
@@ -32,6 +38,29 @@ public class PatientsController : Controller
                 p.Phone.Contains(searchString));
         }
 
+        var links = _context.UserClaims.Where(c => c.ClaimType == PatientClaimConstants.PATIENT_ID);
+        var lockedUsers = _context.UserClaims
+            .Where(c => c.ClaimType == PatientClaimConstants.RECORDS_LOCKED)
+            .Select(c => c.UserId);
+
+        patients = sortOrder switch
+        {
+            "name_desc" => patients.OrderByDescending(p => p.FName).ThenByDescending(p => p.LName),
+            "age" => patients.OrderBy(p => p.Age),
+            "age_desc" => patients.OrderByDescending(p => p.Age),
+            "newest" => patients.OrderByDescending(p => p.Id),
+            "latest_accounts" => patients
+                .Where(p => links.Any(c => c.ClaimValue == p.Id.ToString()))
+                .OrderByDescending(p => links.Where(c => c.ClaimValue == p.Id.ToString()).Max(c => c.Id)),
+            "awaiting" => patients
+                .Where(p => links.Any(c => c.ClaimValue == p.Id.ToString() && lockedUsers.Contains(c.UserId)))
+                .OrderBy(p => p.FName),
+            "no_account" => patients
+                .Where(p => !links.Any(c => c.ClaimValue == p.Id.ToString()))
+                .OrderBy(p => p.FName),
+            _ => patients.OrderBy(p => p.FName).ThenBy(p => p.LName)
+        };
+
         int totalPatients = await patients.CountAsync(ct);
         int totalPages = (int)Math.Ceiling(totalPatients / (double)pageSize);
 
@@ -40,16 +69,35 @@ public class PatientsController : Controller
 
         page = Math.Max(1, page);
 
+        //patients = sortOrder switch
+        //{
+        //    "name_desc" => patients.OrderByDescending(p => p.FName).ThenByDescending(p => p.LName),
+        //    "age" => patients.OrderBy(p => p.Age),
+        //    "age_desc" => patients.OrderByDescending(p => p.Age),
+        //    _ => patients.OrderBy(p => p.FName).ThenBy(p => p.LName)
+        //};
+
         var result = await patients
-            .OrderBy(p => p.FName)
-            .ThenBy(p => p.LName)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(ct);
 
+        ViewBag.SortOrder = sortOrder;
         ViewBag.CurrentPage = page;
         ViewBag.TotalPages = totalPages;
         ViewBag.SearchString = searchString;
+
+        var accounts = new Dictionary<int, (string? Email, bool Locked)>();
+        foreach (var patient in result)
+        {
+            var account = await GetLinkedAccountAsync(patient.Id);
+            if (account is null) continue;
+
+            var locked = (await _userManager.GetClaimsAsync(account))
+                .Any(c => c.Type == PatientClaimConstants.RECORDS_LOCKED);
+            accounts[patient.Id] = (account.Email, locked);
+        }
+        ViewBag.Accounts = accounts;
 
         return View(result);
     }
@@ -110,7 +158,7 @@ public class PatientsController : Controller
     }
 
     [HttpGet]
-    public IActionResult Update(int id)
+    public async Task<IActionResult> Update(int id)
     {
         var patient = _patientRepository.GetOne(p => p.Id == id, tracked: false);
         if (patient is null)
@@ -127,6 +175,11 @@ public class PatientsController : Controller
             Gender = patient.Gender
         };
 
+        var account = await GetLinkedAccountAsync(id);
+        ViewBag.AccountEmail = account?.Email;
+        ViewBag.RecordsLocked = account is not null &&
+            (await _userManager.GetClaimsAsync(account)).Any(c => c.Type == PatientClaimConstants.RECORDS_LOCKED);
+        
         return View(updatePatientVM);
     }
 
@@ -208,4 +261,46 @@ public class PatientsController : Controller
         TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Patient deleted successfully"].Value;
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConfirmAccount(int id)
+    {
+        var account = await GetLinkedAccountAsync(id);
+        if (account is null)
+            return NotFound();
+
+        var locks = (await _userManager.GetClaimsAsync(account))
+            .Where(c => c.Type == PatientClaimConstants.RECORDS_LOCKED)
+            .ToList();
+        await _userManager.RemoveClaimsAsync(account, locks);
+
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Account confirmed."].Value;
+        return RedirectToAction(nameof(Update), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UnlinkAccount(int id)
+    {
+        var account = await GetLinkedAccountAsync(id);
+        if (account is null)
+            return NotFound();
+
+        var claims = (await _userManager.GetClaimsAsync(account))
+            .Where(c => c.Type == PatientClaimConstants.PATIENT_ID || c.Type == PatientClaimConstants.RECORDS_LOCKED)
+            .ToList();
+        await _userManager.RemoveClaimsAsync(account, claims);
+
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Account unlinked."].Value;
+        return RedirectToAction(nameof(Update), new { id });
+    }
+
+    private async Task<ApplicationUser?> GetLinkedAccountAsync(int patientId)
+    {
+        var owners = await _userManager.GetUsersForClaimAsync(
+            new Claim(PatientClaimConstants.PATIENT_ID, patientId.ToString()));
+        return owners.FirstOrDefault();
+    }
+
 }

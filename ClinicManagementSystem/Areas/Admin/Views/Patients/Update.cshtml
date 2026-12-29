@@ -91,6 +91,30 @@
             </form>
         </div>
     </div>
+
+    @if (ViewBag.AccountEmail != null)
+    {
+        <div class="card mb-4">
+            <div class="card-header">@L["Patient account"]</div>
+            <div class="card-body">
+                <p>@L["Email"]: <strong>@ViewBag.AccountEmail</strong></p>
+                <div class="d-flex gap-2">
+                    @if (ViewBag.RecordsLocked == true)
+                    {
+                        <form asp-action="ConfirmAccount" asp-route-id="@Model.Id" method="post"
+                              data-confirm="@L["Did you verify the identity of this patient?"]" onsubmit="return confirm(this.dataset.confirm);">
+                            <button type="submit" class="btn btn-success btn-sm">@L["Confirm identity"]</button>
+                        </form>
+                    }
+                    <form asp-action="UnlinkAccount" asp-route-id="@Model.Id" method="post"
+                          data-confirm="@L["Unlink this account from the patient?"]" onsubmit="return confirm(this.dataset.confirm);">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">@L["Unlink account"]</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+
 </div>
 
 @section Scripts {
