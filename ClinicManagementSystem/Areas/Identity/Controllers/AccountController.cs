@@ -62,14 +62,14 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterVM registerVM)
-        {
-            if (!ModelState.IsValid)
-                return View(registerVM);
-
+        {            
             // Validate existing patient information if the user indicates they are an existing patient
             if (registerVM.IsExistingPatient &&
                 (string.IsNullOrWhiteSpace(registerVM.NationalId) || string.IsNullOrWhiteSpace(registerVM.Phone)))
                 ModelState.AddModelError(string.Empty, _localizer["Enter your national ID and phone number."]);
+
+            if (!ModelState.IsValid)
+                return View(registerVM);
 
             ApplicationUser user = registerVM.Adapt<ApplicationUser>();
 
@@ -171,7 +171,8 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
 
             var user = await _userManager.FindByEmailAsync(resendEmailConfirmationVM.Email);
 
-            // ابعت بس لو الحساب موجود ولسه ماتأكدش
+            // If the user is not found or the email is already confirmed,
+            // we don't reveal this information to the user for security reasons.
             if (user is not null && !user.EmailConfirmed)
             {
                 var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);

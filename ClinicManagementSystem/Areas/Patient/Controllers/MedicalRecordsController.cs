@@ -12,8 +12,6 @@ public class MedicalRecordsController(UserManager<ApplicationUser> users,
         var (account, patientId) = await ProfileAsync(ct);
         if (account == null) return Forbid();
 
-        //if (patientId == null) return View(new List<RecordSummaryVM>());
-
         // Check if the patient's records are locked
         var locked = (await Users.GetClaimsAsync(account)).Any(c => c.Type == PatientClaimConstants.RECORDS_LOCKED);
         ViewBag.RecordsLocked = locked;
@@ -31,10 +29,6 @@ public class MedicalRecordsController(UserManager<ApplicationUser> users,
     [HttpGet]
     public async Task<IActionResult> Details(int id, CancellationToken ct)
     {
-        //var patientId = (await ProfileAsync(ct)).PatientId;
-        //if (patientId is not > 0) return NotFound();
-
-        // Check if the patient's records are locked
         var (account, patientId) = await ProfileAsync(ct);
         if (account == null || patientId is not > 0) return NotFound();
         if ((await Users.GetClaimsAsync(account)).Any(c => c.Type == PatientClaimConstants.RECORDS_LOCKED))

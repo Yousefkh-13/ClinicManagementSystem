@@ -69,14 +69,6 @@ public class PatientsController : Controller
 
         page = Math.Max(1, page);
 
-        //patients = sortOrder switch
-        //{
-        //    "name_desc" => patients.OrderByDescending(p => p.FName).ThenByDescending(p => p.LName),
-        //    "age" => patients.OrderBy(p => p.Age),
-        //    "age_desc" => patients.OrderByDescending(p => p.Age),
-        //    _ => patients.OrderBy(p => p.FName).ThenBy(p => p.LName)
-        //};
-
         var result = await patients
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -256,6 +248,15 @@ public class PatientsController : Controller
         {
             TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["Unable to delete this patient because they have related records."].Value;
             return RedirectToAction(nameof(Index));
+        }
+
+        var account = await GetLinkedAccountAsync(id);
+        if (account is not null)
+        {
+            var claims = (await _userManager.GetClaimsAsync(account))
+                .Where(c => c.Type == PatientClaimConstants.PATIENT_ID || c.Type == PatientClaimConstants.RECORDS_LOCKED)
+                .ToList();
+            await _userManager.RemoveClaimsAsync(account, claims);
         }
 
         TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Patient deleted successfully"].Value;

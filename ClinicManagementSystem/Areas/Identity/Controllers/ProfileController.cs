@@ -36,7 +36,6 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
 
             user.FirstName = applicationUser.FirstName;
             user.LastName = applicationUser.LastName;
-            user.Email = applicationUser.Email;
             user.PhoneNumber = applicationUser.PhoneNumber;
 
             var result = await _userManager.UpdateAsync(user);

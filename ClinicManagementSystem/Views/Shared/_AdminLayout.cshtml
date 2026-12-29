@@ -89,29 +89,40 @@
                                 @L["Patients"]
                             </a>
 
-                            <a class="nav-link" asp-area="Admin" asp-controller="Doctor" asp-action="Index">
-                                <div class="sb-nav-link-icon"><i class="fas fa-user-md"></i></div>
-                                @L["Doctors"]
-                            </a>
+                            @if (User.IsInRole(RoleConstants.ADMIN_ROLE))
+                            {
+                                <a class="nav-link" asp-area="Admin" asp-controller="Doctor" asp-action="Index">
+                                    <div class="sb-nav-link-icon"><i class="fas fa-user-md"></i></div>
+                                    @L["Doctors"]
+                                </a>
 
-                            <a class="nav-link" asp-area="Admin" asp-controller="Specialties" asp-action="Index">
-                                <div class="sb-nav-link-icon"><i class="fas fa-stethoscope"></i></div>
-                                @L["Specialties"]
-                            </a>
+                                <a class="nav-link" asp-area="Admin" asp-controller="Specialties" asp-action="Index">
+                                    <div class="sb-nav-link-icon"><i class="fas fa-stethoscope"></i></div>
+                                    @L["Specialties"]
+                                </a>
+                            }
 
                             <a class="nav-link" asp-area="Admin" asp-controller="Appointments" asp-action="Index">
                                 <div class="sb-nav-link-icon"><i class="fas fa-calendar-check"></i></div>
                                 @L["Appointments"]
                             </a>
 
+                            @if (User.IsInRole(RoleConstants.ADMIN_ROLE) || User.IsInRole(RoleConstants.DOCTOR_ROLE))
+                            {
                             <a class="nav-link" asp-area="Admin" asp-controller="MedicalRecords" asp-action="Index">
                                 <div class="sb-nav-link-icon"><i class="fas fa-notes-medical"></i></div>
                                 @L["Medical records"]
                             </a>
-                        
+                            }
+
                     </div>
                 </div>
                 
+                <div class="sb-sidenav-footer">
+                    <div class="small">@L["Logged in as:"]</div>
+                    @User.Identity?.Name
+                </div>
+
             </nav>
         </div>
         <div id="layoutSidenav_content">
