@@ -330,6 +330,9 @@
   <data name="Choose a future time in whole minutes." xml:space="preserve">
     <value>اختر وقتًا في المستقبل.</value>
   </data>
+  <data name="Choose a time within the doctor's shift ({0}), every 30 minutes." xml:space="preserve">
+    <value>اختر ميعاداً داخل شيفت الطبيب ({0})، كل 30 دقيقة.</value>
+  </data>
   <data name="Choose a time within {0}, before closing." xml:space="preserve">
     <value>اختر وقتًا خلال {0} قبل الإغلاق.</value>
   </data>
@@ -467,6 +470,9 @@
   </data>
   <data name="Date and time (clinic local time)" xml:space="preserve">
     <value>التاريخ والوقت (توقيت العيادة)</value>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>اليوم</value>
   </data>
   <data name="Delete" xml:space="preserve">
     <value>حذف</value>
@@ -612,6 +618,9 @@
   <data name="entries per page" xml:space="preserve">
     <value>صف في الصفحة</value>
   </data>
+  <data name="Evening shift (5 PM - 9 PM)" xml:space="preserve">
+    <value>الشيفت المسائي (5 م - 9 م)</value>
+  </data>
   <data name="Failed to assign Doctor role." xml:space="preserve">
     <value>تعذر تعيين صلاحية الطبيب.</value>
   </data>
@@ -753,6 +762,9 @@
   <data name="Mobile number" xml:space="preserve">
     <value>رقم الموبايل</value>
   </data>
+  <data name="Morning shift (9 AM - 1 PM)" xml:space="preserve">
+    <value>الشيفت الصباحي (9 ص - 1 ظ)</value>
+  </data>
   <data name="My appointments" xml:space="preserve">
     <value>مواعيدي</value>
   </data>
@@ -794,6 +806,9 @@
   </data>
   <data name="No appointments." xml:space="preserve">
     <value>لا توجد مواعيد.</value>
+  </data>
+  <data name="No available times on this day. Choose another day." xml:space="preserve">
+    <value>لا توجد مواعيد متاحة في هذا اليوم. اختر يوماً آخر.</value>
   </data>
   <data name="No doctors match your search." xml:space="preserve">
     <value>لا يوجد أطباء مطابقون لبحثك.</value>
@@ -918,6 +933,9 @@
   <data name="Please enter and confirm your new password." xml:space="preserve">
     <value>أدخل كلمة المرور الجديدة وأكدها.</value>
   </data>
+  <data name="Please select a shift." xml:space="preserve">
+    <value>من فضلك اختر الشيفت</value>
+  </data>
   <data name="Prescription" xml:space="preserve">
     <value>الوصفة الطبية</value>
   </data>
@@ -1005,6 +1023,9 @@
   <data name="Search..." xml:space="preserve">
     <value>بحث...</value>
   </data>
+  <data name="Select a time" xml:space="preserve">
+    <value>اختر الميعاد</value>
+  </data>
   <data name="Select Appointment" xml:space="preserve">
     <value>اختر الموعد</value>
   </data>
@@ -1019,6 +1040,9 @@
   </data>
   <data name="Select Patient" xml:space="preserve">
     <value>اختر المريض</value>
+  </data>
+  <data name="Select shift" xml:space="preserve">
+    <value>اختر الشيفت</value>
   </data>
   <data name="Select Specialty" xml:space="preserve">
     <value>اختر التخصص</value>
@@ -1046,6 +1070,9 @@
   </data>
   <data name="Show" xml:space="preserve">
     <value>عرض</value>
+  </data>
+  <data name="Show times" xml:space="preserve">
+    <value>اعرض المواعيد</value>
   </data>
   <data name="Showing {start} to {end} of {rows} entries" xml:space="preserve">
     <value>عرض {start} إلى {end} من {rows}</value>
@@ -1103,6 +1130,9 @@
   </data>
   <data name="This doctor already has an appointment at this exact time." xml:space="preserve">
     <value>الطبيب لديه موعد آخر في نفس الوقت.</value>
+  </data>
+  <data name="This doctor has no shift set." xml:space="preserve">
+    <value>لم يتم تحديد شيفت لهذا الطبيب.</value>
   </data>
   <data name="This field is required." xml:space="preserve">
     <value>هذا الحقل مطلوب.</value>

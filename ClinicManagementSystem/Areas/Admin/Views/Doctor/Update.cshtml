@@ -40,7 +40,13 @@
             <div class="row">
                 <div class="mb-3 col-6">
                     <label asp-for="WorkingHours" class="form-label">@L["Working hours"]</label>
-                    <input class="form-control" asp-for="WorkingHours">
+
+                    <select class="form-select" asp-for="WorkingHours">
+                        <option value="">-- @L["Select shift"] --</option>
+                        <option value="@ClinicShifts.Morning">@L["Morning shift (9 AM - 1 PM)"]</option>
+                        <option value="@ClinicShifts.Evening">@L["Evening shift (5 PM - 9 PM)"]</option>
+                    </select>
+
                     <span asp-validation-for="WorkingHours" class="text-danger"></span>
                 </div>
 

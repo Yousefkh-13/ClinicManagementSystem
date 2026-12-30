@@ -21,6 +21,8 @@ namespace ClinicManagementSystem.ViewModels
         public string Email { get; set; } = string.Empty;
 
         // Doctor Data
+
+        [AllowedValues(ClinicShifts.Morning, ClinicShifts.Evening, ErrorMessage = "Please select a shift.")]
         [Display(Name = "Working hours")]
         public string? WorkingHours { get; set; }
 

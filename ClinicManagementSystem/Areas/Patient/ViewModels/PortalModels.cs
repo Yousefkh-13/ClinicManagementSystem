@@ -28,6 +28,11 @@ public class BookingVM
 
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
     public DoctorVM? Doctor { get; set; }
+
+    public DateTime? Day { get; set; }
+
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public List<DateTime> Slots { get; set; } = [];
 }
 
 public class PatientDetailsVM

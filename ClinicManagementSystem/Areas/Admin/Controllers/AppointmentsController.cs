@@ -42,7 +42,7 @@ public class AppointmentsController : Controller
         await LoadSelectListsAsync(ct: ct);
         return View(new Appointment
         {
-            AppointmentDate = DateTime.Now.AddHours(1),
+            AppointmentDate = DateTime.Today.AddDays(1).AddHours(9),
             AppointmentStatus = "Scheduled"
         });
     }
@@ -217,10 +217,23 @@ public class AppointmentsController : Controller
             ModelState.AddModelError(nameof(Appointment.PatientId), _localizer["Selected patient does not exist."]);
         }
 
-        var doctorExists = await _doctorRepository.Get(d => d.Id == appointment.DoctorId, tracked: false).AnyAsync(ct);
-        if (!doctorExists)
+        var doctor = await _doctorRepository.Get(d => d.Id == appointment.DoctorId, tracked: false)
+            .FirstOrDefaultAsync(ct);
+        if (doctor is null)
         {
             ModelState.AddModelError(nameof(Appointment.DoctorId), _localizer["Selected active doctor does not exist."]);
+        }
+        else if (appointment.AppointmentStatus == AppointmentConstants.Scheduled)
+        {
+            var date = appointment.AppointmentDate;
+            var schedule = Areas.PatientPortal.ViewModels.WorkingSchedule.Parse(doctor.WorkingHours);
+
+            if (schedule is null)
+                ModelState.AddModelError(nameof(Appointment.DoctorId), _localizer["This doctor has no shift set."]);
+            else if (!schedule.Allows(date) ||
+                     (date.Hour * 60 + date.Minute - schedule.StartMinute) % ClinicShifts.SlotMinutes != 0)
+                ModelState.AddModelError(nameof(Appointment.AppointmentDate),
+                    _localizer["Choose a time within the doctor's shift ({0}), every 30 minutes.", doctor.WorkingHours!]);
         }
 
         if (appointment.AppointmentStatus != "Cancelled")

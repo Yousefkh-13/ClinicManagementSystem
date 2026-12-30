@@ -55,13 +55,40 @@ public class AppointmentsController(ApplicationDbContext db,
     private Task<DoctorVM?> DoctorAsync(int id, CancellationToken ct) =>
         Cards(doctors.Get(d => d.Id == id, tracked: false)).SingleOrDefaultAsync(ct);
 
+    private static DateTime BookingDay(DateTime? day) =>
+    day is { } d && d.Date >= DateTime.Today && d.Date <= DateTime.Today.AddMonths(3) ? d.Date : DateTime.Today;
+
+    private async Task<List<DateTime>> FreeSlotsAsync(int doctorId, string? hours, DateTime day, CancellationToken ct)
+    {
+        if (WorkingSchedule.Parse(hours) is not { } schedule || !schedule.Days.Contains((int)day.DayOfWeek))
+            return [];
+
+        var nextDay = day.AddDays(1);
+        var taken = await appointments.Get(a => a.DoctorId == doctorId && a.AppointmentDate >= day &&
+                a.AppointmentDate < nextDay && a.AppointmentStatus != AppointmentConstants.Cancelled, tracked: false)
+            .Select(a => a.AppointmentDate).ToListAsync(ct);
+
+        var slots = new List<DateTime>();
+        for (int m = schedule.StartMinute; m < schedule.EndMinute; m += ClinicShifts.SlotMinutes)
+        {
+            var slot = day.AddMinutes(m);
+            if (slot > DateTime.Now && !taken.Any(t => t >= slot && t < slot.AddMinutes(ClinicShifts.SlotMinutes)))
+                slots.Add(slot);
+        }
+        return slots;
+    }
+
     [HttpGet]
-    public async Task<IActionResult> Create(int id, CancellationToken ct)
+    public async Task<IActionResult> Create(int id, DateTime? day, CancellationToken ct)
     {
         var doctor = await DoctorAsync(id, ct);
         if (doctor == null) return NotFound();
 
         var model = new BookingVM { Doctor = doctor };
+
+        model.Day = BookingDay(day);
+        model.Slots = await FreeSlotsAsync(id, doctor.Hours, model.Day.Value, ct);
+
         var (user, patientId) = await ProfileAsync(ct);
         if (user == null) return Forbid();
         if (patientId == null)
@@ -84,6 +111,9 @@ public class AppointmentsController(ApplicationDbContext db,
             model.Doctor = await DoctorAsync(id, ct);
             if (model.Doctor == null) return NotFound();
 
+            model.Day = BookingDay(model.Date ?? model.Day);
+            model.Slots = await FreeSlotsAsync(id, model.Doctor.Hours, model.Day.Value, ct);
+
             var (user, patientId) = await ProfileAsync(ct);
             if (user == null) return Forbid();
             if (patientId == null && model.Details == null)
@@ -95,12 +125,13 @@ public class AppointmentsController(ApplicationDbContext db,
                 ModelState.AddModelError(nameof(model.Date), localizer["Choose a future time in whole minutes."]);
             else if (WorkingSchedule.Parse(model.Doctor.Hours) is not { } schedule)
                 ModelState.AddModelError(nameof(model.Date), localizer["Online booking is unavailable. Contact reception to confirm working hours."]);
-            else if (!schedule.Allows(date))
+            else if (!schedule.Allows(date) ||
+                     (date.Hour * 60 + date.Minute - schedule.StartMinute) % ClinicShifts.SlotMinutes != 0)
                 ModelState.AddModelError(nameof(model.Date), localizer["Choose a time within {0}, before closing.", model.Doctor.Hours ?? ""]);
             if (!ModelState.IsValid) return View(model);
 
             var start = model.Date!.Value;
-            var end = start.AddMinutes(1);
+            var end = start.AddMinutes(ClinicShifts.SlotMinutes);
             if (await appointments.Get(a => (a.DoctorId == id || (patientId != null && a.PatientId == patientId)) &&
                     a.AppointmentDate >= start && a.AppointmentDate < end &&
                     a.AppointmentStatus != AppointmentConstants.Cancelled, tracked: false).AnyAsync(ct))

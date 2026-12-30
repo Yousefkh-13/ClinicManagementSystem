@@ -11,7 +11,18 @@
     return;
 }
 <div class="booking">
-    <form method="post" class="card" asp-action="Create" asp-route-id="@doctor.Id">
+
+    <div>
+        <form method="get" class="card mb-3" asp-action="Create" asp-route-id="@doctor.Id">
+            <label for="day">@L["Day"]</label>
+            <input id="day" name="day" type="date" class="form-control" required
+                   value="@Model.Day?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
+                   min="@DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
+                   max="@DateTime.Today.AddMonths(3).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
+            <button class="btn btn-outline-primary mt-2">@L["Show times"]</button>
+        </form>
+        <form method="post" class="card" asp-action="Create" asp-route-id="@doctor.Id">
+
         <div asp-validation-summary="ModelOnly" role="alert"></div>
         @if (Model.Details != null)
         {
@@ -54,43 +65,43 @@
                 </div>
             </div>
         }
-        <div>
-            <label asp-for="Date">@L["Date and time (clinic local time)"]</label>
-            <input asp-for="Date" class="form-control" aria-describedby="hours hours-error" type="datetime-local"
-                   min="@DateTime.Now.AddMinutes(1).ToString("yyyy-MM-ddTHH:mm")" required />
-            <small id="hours">@L["Choose a time within {0}, before closing.", doctor.Hours]</small>
-                <span asp-validation-for="Date" class="d-block"></span>
-            <div id="hours-error" class="text-danger" role="alert"></div>
-        </div>
+
+<div>
+    <input type="hidden" name="Day" value="@Model.Day?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
+    <label for="Date">@L["Time"]</label>
+    @if (Model.Slots.Count == 0)
+    {
+        <p class="alert alert-warning">@L["No available times on this day. Choose another day."]</p>
+    }
+    else
+    {
+        <select id="Date" name="Date" class="form-select" required>
+            <option value="">@L["Select a time"]</option>
+            @foreach (var slot in Model.Slots)
+            {
+                <option value="@slot.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture)"
+                        selected="@(Model.Date == slot)">@slot.ToString("hh:mm tt")</option>
+            }
+        </select>
+    }
+    <span asp-validation-for="Date" class="d-block text-danger"></span>
+</div>
+
         <div class="actions rule">
             <a asp-controller="Doctors" asp-action="Index">@L["Back to doctors"]</a>
             <button class="btn btn-primary">@L["Confirm booking"]</button>
         </div>
     </form>
+    </div>
+
     <aside class="card">
         <div class="tag">@L["Booking summary"]</div>
         <partial name="_Doctor" model="doctor" />
         <div class="rule"><small>@L["Selected time"]</small><div id="chosen" aria-live="polite">@L["Choose a date and time"]</div></div>
     </aside>
 </div>
+
 <script>
-    (() => {
-        const field = document.getElementById("Date");
-        const days = @Json.Serialize(schedule.Days);
-        const error = document.getElementById("hours-error");
-        function checkHours() {
-            const value = field.valueAsNumber;
-            const date = new Date(value);
-            const minutes = date.getUTCHours() * 60 + date.getUTCMinutes();
-            const valid = !Number.isFinite(value) || (days.includes(date.getUTCDay())
-                && minutes >= @schedule.StartMinute && minutes < @schedule.EndMinute);
-            error.textContent = valid ? "" : @Json.Serialize(L["Choose a working day and time before closing."].Value);
-            field.setCustomValidity(error.textContent);
-            document.getElementById("chosen").textContent = Number.isFinite(value)
-                ? date.toLocaleString(document.documentElement.lang === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })
-                : @Json.Serialize(L["Choose a date and time"].Value);
-        }
-        field.addEventListener("input", checkHours);
-        checkHours();
-    })();
+    document.getElementById("Date")?.addEventListener("change", e =>
+        document.getElementById("chosen").textContent = e.target.selectedOptions[0].text);
 </script>
