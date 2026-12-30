@@ -16,6 +16,7 @@ namespace ClinicManagementSystem.Controllers
             return View();
         }
 
+        [Route("error")]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

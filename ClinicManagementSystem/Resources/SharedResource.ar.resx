@@ -198,6 +198,9 @@
   <data name="An error occurred while changing the password." xml:space="preserve">
     <value>حدث خطأ أثناء تغيير كلمة المرور.</value>
   </data>
+  <data name="An error occurred while processing your request." xml:space="preserve">
+    <value>حدث خطأ أثناء تنفيذ طلبك.</value>
+  </data>
   <data name="An unexpected error occurred while creating the doctor." xml:space="preserve">
     <value>حدث خطأ أثناء إضافة الطبيب.</value>
   </data>
@@ -621,6 +624,9 @@
   <data name="entries per page" xml:space="preserve">
     <value>صف في الصفحة</value>
   </data>
+  <data name="Error" xml:space="preserve">
+    <value>خطأ</value>
+  </data>
   <data name="Evening shift (5 PM - 9 PM)" xml:space="preserve">
     <value>الشيفت المسائي (5 م - 9 م)</value>
   </data>
@@ -978,6 +984,9 @@
   <data name="Remember me" xml:space="preserve">
     <value>تذكرني</value>
   </data>
+  <data name="Request ID:" xml:space="preserve">
+    <value>رقم الطلب:</value>
+  </data>
   <data name="Resend Confirmation" xml:space="preserve">
     <value>إعادة إرسال التأكيد</value>
   </data>
@@ -1091,6 +1100,9 @@
   </data>
   <data name="Sign out" xml:space="preserve">
     <value>تسجيل الخروج</value>
+  </data>
+  <data name="Something went wrong." xml:space="preserve">
+    <value>حدث خطأ ما.</value>
   </data>
   <data name="Specialties" xml:space="preserve">
     <value>التخصصات</value>
