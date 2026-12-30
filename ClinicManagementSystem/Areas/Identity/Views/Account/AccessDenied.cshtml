@@ -29,6 +29,13 @@
                                 @L["Try Again"]
                             </a>
                         }
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-area="Identity" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                <button type="submit" class="btn btn-outline-danger px-4">@L["Logout"]</button>
+                            </form>
+                        }
                     </div>
                 </div>
             </div>

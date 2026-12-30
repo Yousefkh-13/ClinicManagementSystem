@@ -43,7 +43,7 @@
                             <td>@item.Id</td>
                             <td>@item.Name</td>
                             <td>@item.NameAr</td>
-                            <td>@item.CheckupPrice.ToString("C")</td>
+                            <td>@L["EGP {0}", item.CheckupPrice.ToString("N2")]</td>
                             <td>
                                 <form asp-area="Admin"
                                       asp-controller="Specialties"
