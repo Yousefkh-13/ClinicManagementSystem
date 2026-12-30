@@ -135,6 +135,9 @@
   <data name="Account created successfully, please verify your account" xml:space="preserve">
     <value>تم إنشاء الحساب، أكد بريدك</value>
   </data>
+  <data name="Account linked." xml:space="preserve">
+    <value>تم ربط الحساب.</value>
+  </data>
   <data name="Account unlinked." xml:space="preserve">
     <value>تم فك الربط.</value>
   </data>
@@ -717,6 +720,9 @@
   <data name="Latest accounts" xml:space="preserve">
     <value>أحدث الحسابات</value>
   </data>
+  <data name="Link account" xml:space="preserve">
+    <value>ربط الحساب</value>
+  </data>
   <data name="Linked" xml:space="preserve">
     <value>مربوط</value>
   </data>
@@ -809,6 +815,9 @@
   </data>
   <data name="No available times on this day. Choose another day." xml:space="preserve">
     <value>لا توجد مواعيد متاحة في هذا اليوم. اختر يوماً آخر.</value>
+  </data>
+  <data name="No confirmed patient account found with this email." xml:space="preserve">
+    <value>لا يوجد حساب مريض مؤكد بهذا الإيميل.</value>
   </data>
   <data name="No doctors match your search." xml:space="preserve">
     <value>لا يوجد أطباء مطابقون لبحثك.</value>
@@ -1118,6 +1127,9 @@
   </data>
   <data name="The {0} field is required." xml:space="preserve">
     <value>حقل {0} مطلوب.</value>
+  </data>
+  <data name="This account is already linked to another patient." xml:space="preserve">
+    <value>هذا الحساب مربوط بمريض آخر.</value>
   </data>
   <data name="This action cannot be undone." xml:space="preserve">
     <value>لا يمكن التراجع عن هذا الإجراء.</value>

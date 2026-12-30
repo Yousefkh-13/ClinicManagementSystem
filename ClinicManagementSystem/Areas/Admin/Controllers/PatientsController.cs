@@ -297,6 +297,38 @@ public class PatientsController : Controller
         return RedirectToAction(nameof(Update), new { id });
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> LinkAccount(int id, string? email)
+    {
+        if (_patientRepository.GetOne(p => p.Id == id) is null || await GetLinkedAccountAsync(id) is not null)
+            return NotFound();
+
+        var account = string.IsNullOrWhiteSpace(email) ? null : await _userManager.FindByEmailAsync(email.Trim());
+        if (account is null || !account.EmailConfirmed ||
+            !await _userManager.IsInRoleAsync(account, RoleConstants.PATIENT_ROLE))
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["No confirmed patient account found with this email."].Value;
+            return RedirectToAction(nameof(Update), new { id });
+        }
+
+        var claims = await _userManager.GetClaimsAsync(account);
+        if (claims.Any(c => c.Type == PatientClaimConstants.PATIENT_ID))
+        {
+            TempData[NotificationConstants.ERROR_NOTIFICATION] = _localizer["This account is already linked to another patient."].Value;
+            return RedirectToAction(nameof(Update), new { id });
+        }
+
+        var old = claims
+            .Where(c => c.Type == PatientClaimConstants.PENDING_PATIENT_ID || c.Type == PatientClaimConstants.RECORDS_LOCKED)
+            .ToList();
+        await _userManager.RemoveClaimsAsync(account, old);
+        await _userManager.AddClaimAsync(account, new Claim(PatientClaimConstants.PATIENT_ID, id.ToString()));
+
+        TempData[NotificationConstants.SUCCESS_NOTIFICATION] = _localizer["Account linked."].Value;
+        return RedirectToAction(nameof(Update), new { id });
+    }
+
     private async Task<ApplicationUser?> GetLinkedAccountAsync(int patientId)
     {
         var owners = await _userManager.GetUsersForClaimAsync(

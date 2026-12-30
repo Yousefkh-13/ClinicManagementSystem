@@ -115,6 +115,20 @@
         </div>
     }
 
+    else
+    {
+        <div class="card mb-4">
+            <div class="card-header">@L["Patient account"]</div>
+            <div class="card-body">
+                <form asp-action="LinkAccount" asp-route-id="@Model.Id" method="post" class="d-flex gap-2"
+                      data-confirm="@L["Did you verify the identity of this patient?"]" onsubmit="return confirm(this.dataset.confirm);">
+                    <input type="email" name="email" class="form-control form-control-sm w-auto" placeholder="@L["Email"]" required />
+                    <button type="submit" class="btn btn-primary btn-sm">@L["Link account"]</button>
+                </form>
+            </div>
+        </div>
+    }
+
 </div>
 
 @section Scripts {
