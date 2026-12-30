@@ -5,6 +5,8 @@ using ClinicManagementSystem.Repositories;
 using ClinicManagementSystem.Resources;
 using ClinicManagementSystem.Servies;
 using Microsoft.Extensions.Localization;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 
 namespace ClinicManagementSystem
 {
@@ -82,6 +84,27 @@ namespace ClinicManagementSystem
                 option.AccessDeniedPath = "/identity/account/AccessDenied";
             });
 
+            // Limit login/registration attempts per IP address
+            builder.Services.AddRateLimiter(options =>
+            {
+                static RateLimitPartition<string> PerIp(HttpContext context, int limit, int minutes) =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                        _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(minutes) });
+
+                options.AddPolicy(RateLimitConstants.AUTH_POLICY, context => PerIp(context, 5, 1));
+                options.AddPolicy(RateLimitConstants.REGISTER_POLICY, context => PerIp(context, 5, 10));
+
+                options.OnRejected = async (context, token) =>
+                {
+                    var localizer = context.HttpContext.RequestServices.GetRequiredService<IStringLocalizer<SharedResource>>();
+                    context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                    context.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
+                    await context.HttpContext.Response.WriteAsync(
+                        localizer["Too many attempts. Please wait a few minutes and try again."], token);
+                };
+            });
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -101,6 +124,7 @@ namespace ClinicManagementSystem
                 .AddSupportedCultures("en")
                 .AddSupportedUICultures("en", "ar"));
 
+            app.UseRateLimiter();
 
             app.UseAuthentication();
             app.UseAuthorization();

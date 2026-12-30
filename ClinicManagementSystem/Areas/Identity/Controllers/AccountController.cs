@@ -1,5 +1,6 @@
 ﻿using ClinicManagementSystem.Helpers;
 using ClinicManagementSystem.Resources;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Localization;
 using System.Security.Cryptography;
 
@@ -60,6 +61,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         }
 
         [HttpPost]
+        [EnableRateLimiting(RateLimitConstants.REGISTER_POLICY)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterVM registerVM)
         {            
@@ -163,6 +165,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         }
 
         [HttpPost]
+        [EnableRateLimiting(RateLimitConstants.AUTH_POLICY)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResendConfirmation(ResendEmailConfirmationVM resendEmailConfirmationVM)
         {
@@ -203,6 +206,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [EnableRateLimiting(RateLimitConstants.AUTH_POLICY)]
         public async Task<IActionResult> Login(LoginVM loginVM)
         {
             if (!ModelState.IsValid)
@@ -263,6 +267,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         }
 
         [HttpPost]
+        [EnableRateLimiting(RateLimitConstants.AUTH_POLICY)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ForgetPassword(ForgetPasswordVM forgetPasswordVM, CancellationToken ct = default)
         {
@@ -315,6 +320,7 @@ namespace ClinicManagementSystem.Areas.Identity.Controllers
         }
 
         [HttpPost]
+        [EnableRateLimiting(RateLimitConstants.AUTH_POLICY)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ValidateOTP(ValidateOTPVM validateOTP)
         {

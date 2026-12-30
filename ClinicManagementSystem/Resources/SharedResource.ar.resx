@@ -1155,6 +1155,9 @@
   <data name="Today's Appointments" xml:space="preserve">
     <value>مواعيد اليوم</value>
   </data>
+  <data name="Too many attempts. Please wait a few minutes and try again." xml:space="preserve">
+    <value>محاولات كثيرة. انتظر بضع دقائق وحاول مرة أخرى.</value>
+  </data>
   <data name="Too many failed attempts, please try again later" xml:space="preserve">
     <value>محاولات كثيرة، حاول لاحقًا</value>
   </data>
