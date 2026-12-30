@@ -268,11 +268,13 @@ public class AppointmentsController : Controller
                 FullName = p.FName + " " + p.LName + " (" + p.Phone + ")"
             })
             .ToListAsync(ct);
+
+        var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
         var doctors = await _doctorRepository.Get(includes: [d => d.User, d => d.Specialty], tracked: false)
             .Select(d => new
             {
                 d.Id,
-                DisplayName = d.User.FirstName + " " + d.User.LastName + " - " + d.Specialty.Name
+                DisplayName = d.User.FirstName + " " + d.User.LastName + " - " + (isArabic && d.Specialty.NameAr != null ? d.Specialty.NameAr : d.Specialty.Name)
             })
             .ToListAsync(ct);
 

@@ -267,6 +267,9 @@
   <data name="Appointments" xml:space="preserve">
     <value>المواعيد</value>
   </data>
+  <data name="Arabic name" xml:space="preserve">
+    <value>الاسم بالعربي</value>
+  </data>
   <data name="Are you sure you want to delete" xml:space="preserve">
     <value>هل تريد حذف</value>
   </data>

@@ -97,6 +97,8 @@ public class SpecialtiesController : Controller
             return NotFound();
 
         specialtyInDb.Name = specialty.Name.Trim();
+        specialtyInDb.NameAr = specialty.NameAr?.Trim();
+
         specialtyInDb.CheckupPrice = specialty.CheckupPrice;
         specialtyInDb.IsActive = specialty.IsActive;
 

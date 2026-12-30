@@ -42,7 +42,7 @@
                         var fullName = item.User is not null
                             ? $"{item.User.FirstName} {item.User.LastName}".Trim()
                             : "-";
-                        var specialtyName = item.Specialty?.Name ?? "-";
+                        var specialtyName = item.Specialty?.DisplayName ?? "-";
                         var email = item.User?.Email ?? "-";
 
                         <tr>

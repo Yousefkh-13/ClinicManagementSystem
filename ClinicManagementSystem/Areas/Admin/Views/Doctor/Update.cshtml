@@ -55,7 +55,7 @@
                     <select class="form-select" asp-for="SpecialtyId">
                         @foreach (var item in Model.specialties)
                         {
-                            <option value="@item.Id">@item.Name</option>
+                            <option value="@item.Id">@item.DisplayName</option>
                         }
                     </select>
                     <span asp-validation-for="SpecialtyId" class="text-danger"></span>

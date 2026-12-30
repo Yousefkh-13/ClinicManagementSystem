@@ -1,4 +1,6 @@
-﻿namespace ClinicManagementSystem.Models
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace ClinicManagementSystem.Models
 {
     public class Specialty
     {
@@ -9,6 +11,14 @@
         [Display(Name = "Name")]
         public string Name { get; set; } = string.Empty;
 
+        [MaxLength(100)]
+        [Display(Name = "Arabic name")]
+        public string? NameAr { get; set; }
+
+        [NotMapped]
+        public string DisplayName =>
+            System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" && !string.IsNullOrWhiteSpace(NameAr)
+                ? NameAr : Name;
 
         [Required(ErrorMessage = "The {0} field is required.")]
         [Display(Name = "Checkup Price")]

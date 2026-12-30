@@ -27,6 +27,12 @@
                     </div>
 
                     <div class="col-md-6">
+                        <label asp-for="NameAr" class="form-label">@L["Arabic name"]</label>
+                        <input class="form-control" asp-for="NameAr" dir="rtl" />
+                        <span asp-validation-for="NameAr" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
                         <label asp-for="CheckupPrice" class="form-label">@L["Checkup Price"]</label>
                         <input class="form-control" asp-for="CheckupPrice" placeholder="0.00" />
                         <span asp-validation-for="CheckupPrice" class="text-danger small"></span>

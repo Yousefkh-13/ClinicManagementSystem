@@ -22,7 +22,8 @@ public class MedicalRecordsController(UserManager<ApplicationUser> users,
             .OrderByDescending(r => r.Appointment.AppointmentDate)
             .Select(r => new RecordSummaryVM(r.AppointmentId, r.Appointment.AppointmentDate,
                 r.Appointment.Doctor.User.FirstName + " " + r.Appointment.Doctor.User.LastName,
-                r.Appointment.Doctor.Specialty.Name)).ToListAsync(ct);
+                IsArabic && r.Appointment.Doctor.Specialty.NameAr != null ? r.Appointment.Doctor.Specialty.NameAr : r.Appointment.Doctor.Specialty.Name
+                )).ToListAsync(ct);
         return View(items);
     }
 
